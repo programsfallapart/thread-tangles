@@ -1,0 +1,90 @@
+export function ThreadPanel({ thread, vars, onStep, onExpand, victory }) {
+  const { id, name, pc, expanded, subSteps, program, done, asleep } = thread;
+
+  const blocked = !done && (() => {
+    if (expanded && subSteps) {
+      const sub = subSteps[pc[1]];
+      return Boolean(sub?.isBlocking?.(thread, vars));
+    }
+    const instr = program?.[pc[0]];
+    return Boolean(instr?.isBlocking?.(thread, vars));
+  })();
+
+  const statusLabel = done ? 'done' : asleep ? 'sleeping' : blocked ? 'blocked' : 'ready';
+
+  const canExpand = !done && !expanded && !victory && Boolean(program?.[pc[0]]?.expandable);
+
+  return (
+    <div className={`thread-panel${!done && !blocked ? ' active' : ''}`}>
+      <div className="thread-header">
+        <span className="thread-name">{name}</span>
+        <span className={`thread-status${blocked || asleep ? ' blocked' : done ? ' done' : ''}`}>
+          {statusLabel}
+        </span>
+      </div>
+
+      <ul className="instruction-list">
+        {(program || []).map((instr, i) => {
+          const isCurrent = !done && i === pc[0];
+          const isPast = done || i < pc[0];
+          return (
+            <li
+              key={i}
+              className={[
+                'instruction-row',
+                isCurrent ? 'current' : '',
+                isPast && !isCurrent ? 'executed' : '',
+                instr.type === 'CriticalSection' ? 'critical-section' : '',
+              ].filter(Boolean).join(' ')}
+            >
+              <span
+                className="instruction-indent"
+                style={{ width: `${(instr.indent ?? 0) * 16}px` }}
+              />
+              <span className="instruction-label">{instr.label}</span>
+              {instr.expandable && isCurrent && !expanded && (
+                <span className="instruction-expandable-badge">[expandable]</span>
+              )}
+            </li>
+          );
+        })}
+
+        {expanded && subSteps && (
+          <li>
+            <ul className="sub-instruction-list">
+              {subSteps.map((sub, si) => {
+                const isCurrent = si === pc[1];
+                const isSubBlocked = isCurrent && Boolean(sub?.isBlocking?.(thread, vars));
+                return (
+                  <li
+                    key={si}
+                    className={[
+                      'sub-instruction-row',
+                      isCurrent ? 'current' : si < pc[1] ? 'executed' : '',
+                      isSubBlocked ? 'blocking' : '',
+                    ].filter(Boolean).join(' ')}
+                  >
+                    {sub.label}
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        )}
+      </ul>
+
+      {!done && !victory && (
+        <div className="btn-row" style={{ padding: '8px 12px', borderTop: '1px solid var(--grey-dim)' }}>
+          {canExpand && (
+            <button className="btn-expand" onClick={() => onExpand(id)}>
+              Expand
+            </button>
+          )}
+          <button className="btn-step" onClick={() => onStep(id)}>
+            Step
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

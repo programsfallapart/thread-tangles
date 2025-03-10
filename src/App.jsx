@@ -1,12 +1,96 @@
+import { useState, useCallback, useRef } from 'react';
+import { createEngine } from './engine/state.js';
+import { T1, T2 } from './levels/tutorial.js';
+import { ThreadPanel } from './components/ThreadPanel.jsx';
+import { VarsPanel } from './components/VarsPanel.jsx';
+import { Outcome } from './components/Outcome.jsx';
+import { LevelSelect } from './components/LevelSelect.jsx';
+
+const CAMPAIGN = [
+  {
+    name: 'Tutorial',
+    description: 'Learn to schedule threads and trigger race conditions.',
+    levels: [T1, T2],
+  },
+];
+
+function useEngine(level) {
+  const engineRef = useRef(null);
+  const [, setTick] = useState(0);
+
+  if (!engineRef.current || engineRef.current._level !== level) {
+    engineRef.current = level ? createEngine(level) : null;
+    if (engineRef.current) engineRef.current._level = level;
+  }
+
+  const refresh = useCallback(() => setTick((t) => t + 1), []);
+
+  const step = useCallback((tid) => { engineRef.current?.step(tid); refresh(); }, [refresh]);
+  const expand = useCallback((tid) => { engineRef.current?.expand(tid); refresh(); }, [refresh]);
+  const undo = useCallback(() => { engineRef.current?.undo(); refresh(); }, [refresh]);
+  const reset = useCallback(() => { engineRef.current?.reset(); refresh(); }, [refresh]);
+
+  const state = engineRef.current?.getState() ?? null;
+  const victory = engineRef.current?.checkVictory() ?? null;
+
+  return { state, victory, step, expand, undo, reset };
+}
+
 export default function App() {
+  const [level, setLevel] = useState(null);
+  const { state, victory, step, expand, undo, reset } = useEngine(level);
+
+  const handleSelect = useCallback((lvl) => setLevel(lvl), []);
+  const handleBack = useCallback(() => setLevel(null), []);
+
   return (
     <div className="app">
       <header className="app-header">
         <span className="app-title">THREAD TANGLES</span>
-        <span className="app-subtitle">concurrency exploit trainer</span>
+        {level
+          ? <span className="app-subtitle text-amber">{level.name}</span>
+          : <span className="app-subtitle">concurrency exploit trainer</span>
+        }
+        <span style={{ flex: 1 }} />
+        {level && (
+          <div className="btn-row">
+            <button className="btn-undo" onClick={undo}>Undo</button>
+            <button className="btn-reset" onClick={reset}>Reset</button>
+            <button onClick={handleBack}>← Levels</button>
+          </div>
+        )}
       </header>
+
       <main className="app-body">
-        <p className="placeholder">Engine loaded. Levels coming soon.</p>
+        {!level && (
+          <LevelSelect campaign={CAMPAIGN} onSelect={handleSelect} />
+        )}
+
+        {level && state && (
+          <>
+            <p style={{ color: 'var(--grey)', fontSize: 11, marginBottom: 16 }}>
+              {level.description}
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 16, alignItems: 'start' }}>
+              <div className="thread-grid">
+                {state.threads.map((ts) => (
+                  <ThreadPanel
+                    key={ts.id}
+                    thread={ts}
+                    vars={state.vars}
+                    onStep={step}
+                    onExpand={expand}
+                    victory={victory}
+                  />
+                ))}
+              </div>
+              <VarsPanel vars={state.vars} />
+            </div>
+            {victory && (
+              <Outcome outcome={victory} onReset={reset} onUndo={undo} />
+            )}
+          </>
+        )}
       </main>
     </div>
   );
