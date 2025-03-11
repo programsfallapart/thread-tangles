@@ -385,6 +385,20 @@ button.btn-reset:hover:not(:disabled) {
   flex-wrap: wrap;
 }
 
+/* ─── Briefing panel ─────────────────────────────────────────────────── */
+.briefing-panel {
+  border-color: var(--amber-dim);
+}
+
+.briefing-body {
+  font-family: var(--font);
+  font-size: 11px;
+  color: var(--white);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
 /* ─── Outcome overlay (win / lose) ───────────────────────────────────── */
 .outcome-overlay {
   position: fixed;

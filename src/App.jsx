@@ -5,6 +5,7 @@ import { ThreadPanel } from './components/ThreadPanel.jsx';
 import { VarsPanel } from './components/VarsPanel.jsx';
 import { Outcome } from './components/Outcome.jsx';
 import { LevelSelect } from './components/LevelSelect.jsx';
+import { Briefing } from './components/Briefing.jsx';
 
 const CAMPAIGN = [
   {
@@ -68,21 +69,21 @@ export default function App() {
 
         {level && state && (
           <>
-            <p style={{ color: 'var(--grey)', fontSize: 11, marginBottom: 16 }}>
-              {level.description}
-            </p>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 16, alignItems: 'start' }}>
-              <div className="thread-grid">
-                {state.threads.map((ts) => (
-                  <ThreadPanel
-                    key={ts.id}
-                    thread={ts}
-                    vars={state.vars}
-                    onStep={step}
-                    onExpand={expand}
-                    victory={victory}
-                  />
-                ))}
+              <div>
+                {level.briefing && <Briefing text={level.briefing} />}
+                <div className="thread-grid">
+                  {state.threads.map((ts) => (
+                    <ThreadPanel
+                      key={ts.id}
+                      thread={ts}
+                      vars={state.vars}
+                      onStep={step}
+                      onExpand={expand}
+                      victory={victory}
+                    />
+                  ))}
+                </div>
               </div>
               <VarsPanel vars={state.vars} />
             </div>
