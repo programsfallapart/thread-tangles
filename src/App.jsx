@@ -9,7 +9,7 @@ import { Briefing } from './components/Briefing.jsx';
 
 const CAMPAIGN = [
   {
-    name: 'Tutorial',
+    name: '1 — Boot Sequence',
     description: 'Learn to schedule threads and trigger race conditions.',
     levels: [T1, T2],
   },
