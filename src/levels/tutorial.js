@@ -13,18 +13,17 @@ export const T1 = createLevel({
   briefing:
 `You are the Scheduler. You decide when each thread runs by clicking its Step button.
 
-Your goal is always to expose a bug. Here, that means getting both threads into
-critical_section() at the same time (a classic race condition).
+Your goal is always to expose a bug. Here, that means getting both threads into critical_section() at the same time (a classic race condition).
 
 TIP: Use Undo if you overshoot. The order you step matters. Good luck !`,
   victoryText: 'Both threads entered the critical section simultaneously. That is a data race — the program is not thread-safe.',
   threads: [
-    Thread('Probe Alpha', autoIndent([
+    Thread('Thread 1', autoIndent([
       Flavor('work()'),
       CriticalSection(),
       Flavor('work()'),
     ])),
-    Thread('Probe Beta', autoIndent([
+    Thread('Thread 2', autoIndent([
       If(V('ready'), 'guard'),
       CriticalSection(),
       EndIf('guard'),
@@ -49,13 +48,13 @@ Another thread can run between A and B.
 Click Expand on any assignment to reveal both sub-steps.`,
   victoryText: 'Both reads happened before either write — both if(x == 1) checks passed. Textbook read-modify-write race.',
   threads: [
-    Thread('Probe Alpha', autoIndent([
+    Thread('Thread 1', autoIndent([
       Assign('x', Add(V('x'), Lit(1))),
       If(Eq(V('x'), Lit(1)), 'chkA'),
       CriticalSection(),
       EndIf('chkA'),
     ])),
-    Thread('Probe Beta', autoIndent([
+    Thread('Thread 2', autoIndent([
       Noop(),
       Assign('x', Add(V('x'), Lit(1))),
       If(Eq(V('x'), Lit(1)), 'chkB'),

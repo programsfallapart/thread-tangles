@@ -150,6 +150,12 @@ body::before {
 }
 
 /* ─── Thread panels ──────────────────────────────────────────────────── */
+.thread-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
 .thread-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

@@ -54,11 +54,7 @@ export default function App() {
         }
         <span style={{ flex: 1 }} />
         {level && (
-          <div className="btn-row">
-            <button className="btn-undo" onClick={undo}>Undo</button>
-            <button className="btn-reset" onClick={reset}>Reset</button>
-            <button onClick={handleBack}>← Levels</button>
-          </div>
+          <button onClick={handleBack}>← Levels</button>
         )}
       </header>
 
@@ -83,6 +79,10 @@ export default function App() {
                       victory={victory}
                     />
                   ))}
+                </div>
+                <div className="thread-controls">
+                  <button className="btn-undo" onClick={undo}>Undo</button>
+                  <button className="btn-reset" onClick={reset}>Reset</button>
                 </div>
               </div>
               <VarsPanel vars={state.vars} />
