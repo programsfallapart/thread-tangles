@@ -1,4 +1,4 @@
-export function Outcome({ outcome, onReset, onUndo }) {
+export function Outcome({ outcome, onReset, onUndo, onNext }) {
   if (!outcome) return null;
   const isWin = outcome.type === 'win';
 
@@ -16,6 +16,9 @@ export function Outcome({ outcome, onReset, onUndo }) {
           <button className="btn-reset" onClick={onReset}>
             Reset Level
           </button>
+          {onNext && (
+            <button className="btn-next" onClick={onNext}>Next Level →</button>
+          )}
         </div>
       </div>
     </div>

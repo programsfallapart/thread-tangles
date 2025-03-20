@@ -15,6 +15,8 @@ const CAMPAIGN = [
   },
 ];
 
+const ALL_LEVELS = CAMPAIGN.flatMap((ch) => ch.levels);
+
 function useEngine(level) {
   const engineRef = useRef(null);
   const [, setTick] = useState(0);
@@ -43,6 +45,11 @@ export default function App() {
 
   const handleSelect = useCallback((lvl) => setLevel(lvl), []);
   const handleBack = useCallback(() => setLevel(null), []);
+
+  const currentIndex = ALL_LEVELS.findIndex((l) => l.id === level?.id);
+  const nextLevel = currentIndex >= 0 && currentIndex < ALL_LEVELS.length - 1
+    ? ALL_LEVELS[currentIndex + 1]
+    : null;
 
   return (
     <div className="app">
@@ -88,7 +95,12 @@ export default function App() {
               <VarsPanel vars={state.vars} />
             </div>
             {victory && (
-              <Outcome outcome={victory} onReset={reset} onUndo={undo} />
+              <Outcome
+                outcome={victory}
+                onReset={reset}
+                onUndo={undo}
+                onNext={victory.type === 'win' && nextLevel ? () => setLevel(nextLevel) : null}
+              />
             )}
           </>
         )}
