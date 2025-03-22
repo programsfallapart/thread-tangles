@@ -61,7 +61,7 @@ export default function App() {
         }
         <span style={{ flex: 1 }} />
         {level && (
-          <button onClick={handleBack}>← Levels</button>
+          <button onClick={handleBack}>← levels</button>
         )}
       </header>
 
@@ -72,28 +72,24 @@ export default function App() {
 
         {level && state && (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 220px', gap: 16, alignItems: 'start' }}>
-              <div>
-                {level.briefing && <Briefing text={level.briefing} />}
-                <div className="thread-grid">
-                  {state.threads.map((ts) => (
-                    <ThreadPanel
-                      key={ts.id}
-                      thread={ts}
-                      vars={state.vars}
-                      onStep={step}
-                      onExpand={expand}
-                      victory={victory}
-                    />
-                  ))}
-                </div>
-                <div className="thread-controls">
-                  <button className="btn-undo" onClick={undo}>Undo</button>
-                  <button className="btn-reset" onClick={reset}>Reset</button>
-                </div>
-              </div>
-              <VarsPanel vars={state.vars} />
+            <VarsPanel vars={state.vars} />
+            <div className="thread-grid">
+              {state.threads.map((ts) => (
+                <ThreadPanel
+                  key={ts.id}
+                  thread={ts}
+                  vars={state.vars}
+                  onStep={step}
+                  onExpand={expand}
+                  victory={victory}
+                />
+              ))}
             </div>
+            <div className="thread-controls">
+              <button className="btn-undo" onClick={undo}>Undo</button>
+              <button className="btn-reset" onClick={reset}>Reset</button>
+            </div>
+            {level.briefing && <Briefing text={level.briefing} />}
             {victory && (
               <Outcome
                 outcome={victory}
