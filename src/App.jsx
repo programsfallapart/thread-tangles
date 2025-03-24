@@ -17,6 +17,16 @@ const CAMPAIGN = [
 
 const ALL_LEVELS = CAMPAIGN.flatMap((ch) => ch.levels);
 
+function getLevelFromUrl() {
+  const id = new URLSearchParams(window.location.search).get('level');
+  return ALL_LEVELS.find((l) => l.id === id) ?? null;
+}
+
+function setLevelInUrl(id) {
+  const url = id ? `?level=${encodeURIComponent(id)}` : window.location.pathname;
+  window.history.pushState(null, '', url);
+}
+
 function useEngine(level) {
   const engineRef = useRef(null);
   const [, setTick] = useState(0);
@@ -40,15 +50,26 @@ function useEngine(level) {
 }
 
 export default function App() {
-  const [level, setLevel] = useState(null);
+  const [level, setLevel] = useState(getLevelFromUrl);
   const { state, victory, step, expand, undo, reset } = useEngine(level);
 
-  const handleSelect = useCallback((lvl) => setLevel(lvl), []);
-  const handleBack = useCallback(() => setLevel(null), []);
+  const handleSelect = useCallback((lvl) => {
+    setLevelInUrl(lvl.id);
+    setLevel(lvl);
+  }, []);
+
+  const handleBack = useCallback(() => {
+    setLevelInUrl(null);
+    setLevel(null);
+  }, []);
 
   const currentIndex = ALL_LEVELS.findIndex((l) => l.id === level?.id);
   const nextLevel = currentIndex >= 0 && currentIndex < ALL_LEVELS.length - 1
     ? ALL_LEVELS[currentIndex + 1]
+    : null;
+
+  const handleNext = nextLevel
+    ? () => { setLevelInUrl(nextLevel.id); setLevel(nextLevel); }
     : null;
 
   return (
@@ -95,7 +116,7 @@ export default function App() {
                 outcome={victory}
                 onReset={reset}
                 onUndo={undo}
-                onNext={victory.type === 'win' && nextLevel ? () => setLevel(nextLevel) : null}
+                onNext={victory.type === 'win' && handleNext}
               />
             )}
           </>

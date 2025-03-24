@@ -1,37 +1,28 @@
 import { createLevel, Thread, autoIndent } from '../engine/state.js';
-import { boolVar, intVar } from '../engine/variables.js';
+import { intVar } from '../engine/variables.js';
 import { V, Eq, Lit, Add } from '../engine/expressions.js';
-import {
-  Flavor, CriticalSection, If, EndIf,
-  Assign, Noop,
-} from '../engine/instructions.js';
+import { Flavor, CriticalSection, If, EndIf, Assign } from '../engine/instructions.js';
 
 export const T1 = createLevel({
   id: '1.1',
   name: '1.1 · First Contact',
-  description: 'Step the two threads and get both into the critical section at the same time.',
+  description: 'Get both threads into the protected region at the same time.',
   briefing:
-`You are the Scheduler. You decide when each thread runs by clicking its Step button.
+`The \`protected_region()\` is a guarded territory. Only one thread should be inside at a time.
 
-Your goal is always to expose a bug. Here, that means getting both threads into critical_section() at the same time (a classic race condition).
-
-TIP: Use Undo if you overshoot. The order you step matters. Good luck !`,
-  victoryText: 'Both threads entered the critical section simultaneously. That is a data race — the program is not thread-safe.',
+Your objective: break that rule.`,
+  victoryText: 'Both threads inside the protected region at once. This is a data race. The program is not thread-safe.',
   threads: [
     Thread('Thread 1', autoIndent([
-      Flavor('work()'),
+      Flavor('initialize()'),
       CriticalSection(),
-      Flavor('work()'),
     ])),
     Thread('Thread 2', autoIndent([
-      If(V('ready'), 'guard'),
+      Flavor('initialize()'),
       CriticalSection(),
-      EndIf('guard'),
     ])),
   ],
-  variables: [
-    boolVar('ready', true),
-  ],
+  variables: [],
 });
 
 export const T2 = createLevel({
@@ -39,30 +30,30 @@ export const T2 = createLevel({
   name: '1.2 · Non-Atomic Ops',
   description: 'Assignments look like one step but are secretly two. Exploit the gap between read and write.',
   briefing:
-`Many instructions are NOT atomic. An assignment like x = x + 1 actually does:
-1. step A : read x into a thread-local register:  temp = x + 1
-2. step B : write the register back to the global: x = temp
+`Assignments are NOT atomic. At the CPU level, \`count = count + 1\` compiles to two memory operations:
+  step A  read:  \`temp = count + 1\`
+  step B  write: \`count = temp\`
 
-Another thread can run between A and B.
+If two threads both run step A before either runs step B, they both read the same stale value of \`count\`.
 
-Click Expand on any assignment to reveal both sub-steps.`,
-  victoryText: 'Both reads happened before either write — both if(x == 1) checks passed. Textbook read-modify-write race.',
+Click \`Expand\` on an assignment to reveal both sub-steps.`,
+  victoryText: 'Both reads happened before either write. Both if(count == 1) checks passed. Textbook read-modify-write race.',
   threads: [
     Thread('Thread 1', autoIndent([
-      Assign('x', Add(V('x'), Lit(1))),
-      If(Eq(V('x'), Lit(1)), 'chkA'),
+      Assign('count', Add(V('count'), Lit(1))),
+      If(Eq(V('count'), Lit(1)), 'gate'),
       CriticalSection(),
-      EndIf('chkA'),
+      EndIf('gate'),
     ])),
     Thread('Thread 2', autoIndent([
-      Noop(),
-      Assign('x', Add(V('x'), Lit(1))),
-      If(Eq(V('x'), Lit(1)), 'chkB'),
+      Flavor('prepare()'),
+      Assign('count', Add(V('count'), Lit(1))),
+      If(Eq(V('count'), Lit(1)), 'gate'),
       CriticalSection(),
-      EndIf('chkB'),
+      EndIf('gate'),
     ])),
   ],
   variables: [
-    intVar('x', 0),
+    intVar('count', 0),
   ],
 });

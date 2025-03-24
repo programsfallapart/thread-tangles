@@ -416,6 +416,15 @@ button.btn-next:hover:not(:disabled) {
   margin: 0;
 }
 
+.briefing-code {
+  font-family: var(--font);
+  font-size: 11px;
+  color: var(--amber);
+  background: rgba(240, 168, 48, 0.08);
+  padding: 0 3px;
+  border: 1px solid var(--amber-dim);
+}
+
 /* ─── Shared memory bar ──────────────────────────────────────────────── */
 .vars-bar {
   display: flex;
