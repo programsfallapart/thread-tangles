@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { Lit, V, Add, Eq } from '../expressions.js';
 import { intVar, varDisplay } from '../variables.js';
 import {
-  Noop, Flavor, CriticalSection, Assign,
-  If, EndIf,
+  Noop, Flavor, CriticalSection, Assign, Inc, AtomicInc,
+  If, EndIf, While, EndWhile, Loop, EndLoop,
   findMatch, advance, jumpTo,
 } from '../instructions.js';
 import { createEngine, createLevel, Thread, autoIndent } from '../state.js';
@@ -139,6 +139,58 @@ describe('If / EndIf', () => {
     const engine = makeEngine([Thread('T', prog)]);
     engine.step(0); // if(false) → jump to EndIf(idx=2)
     expect(engine.getState().threads[0].pc[0]).toBe(2);
+  });
+});
+
+describe('Inc (expandable)', () => {
+  it('atomic inc works', () => {
+    const engine = makeEngine(
+      [Thread('T', [Inc('n')])],
+      [intVar('n', 10)]
+    );
+    engine.step(0);
+    expect(engine.getState().vars.n.value).toBe(11);
+  });
+});
+
+describe('AtomicInc', () => {
+  it('increments atomically', () => {
+    const engine = makeEngine(
+      [Thread('T', [AtomicInc('n')])],
+      [intVar('n', 3)]
+    );
+    engine.step(0);
+    expect(engine.getState().vars.n.value).toBe(4);
+  });
+});
+
+describe('While / EndWhile', () => {
+  it('loops back while condition is true then exits', () => {
+    const vars = [intVar('i', 0)];
+    const prog = [
+      While(Eq(V('i'), Lit(0)), 'w'),
+      AtomicInc('i'),
+      EndWhile('w'),
+      Noop(),
+    ];
+    const engine = makeEngine([Thread('T', prog)], vars);
+    engine.step(0); // while(i==0) true → advance
+    engine.step(0); // AtomicInc(i) → i=1
+    engine.step(0); // EndWhile → jump back to While
+    engine.step(0); // while(i==0) false → jump past EndWhile to idx 3
+    expect(engine.getState().threads[0].pc[0]).toBe(3);
+    expect(engine.getState().vars.i.value).toBe(1);
+  });
+});
+
+describe('Loop / EndLoop', () => {
+  it('EndLoop jumps back to Loop', () => {
+    const prog = [Loop('outer'), Noop(), EndLoop('outer')];
+    const engine = makeEngine([Thread('T', prog)]);
+    engine.step(0); // Loop → advance
+    engine.step(0); // Noop → advance
+    engine.step(0); // EndLoop → jump to 0
+    expect(engine.getState().threads[0].pc[0]).toBe(0);
   });
 });
 
