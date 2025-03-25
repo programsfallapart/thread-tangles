@@ -97,3 +97,92 @@ export const Assign = (varName, expression) => ({
     advance(ts);
   },
 });
+
+export const Inc = (varName) => ({
+  type: 'Inc',
+  label: `${varName}++;`,
+  expandable: true,
+  isBlocking: null,
+  expand: () => [
+    {
+      label: `temp = ${varName} + 1`,
+      isBlocking: null,
+      exec: (ts, vars) => {
+        ts.temp = vars[varName].value + 1;
+        advance(ts);
+      },
+    },
+    {
+      label: `${varName} = temp`,
+      isBlocking: null,
+      exec: (ts, vars) => {
+        vars[varName].value = ts.temp;
+        advance(ts);
+      },
+    },
+  ],
+  exec: (ts, vars) => {
+    vars[varName].value++;
+    advance(ts);
+  },
+});
+
+export const AtomicInc = (varName) => ({
+  type: 'AtomicInc',
+  label: `Interlocked.Increment(ref ${varName});`,
+  expandable: false,
+  isBlocking: null,
+  exec: (ts, vars) => {
+    vars[varName].value++;
+    advance(ts);
+  },
+});
+
+export const While = (expression, name) => ({
+  type: 'While',
+  name,
+  label: `while (${expression.label}) {`,
+  expandable: false,
+  isBlocking: null,
+  exec: (ts, vars, program) => {
+    if (expression.evaluate(ts, vars)) {
+      advance(ts);
+    } else {
+      const endIdx = findMatch(program, name, 'EndWhile');
+      jumpTo(ts, endIdx + 1);
+    }
+  },
+});
+
+export const EndWhile = (name) => ({
+  type: 'EndWhile',
+  name,
+  label: '}',
+  expandable: false,
+  isBlocking: null,
+  exec: (ts, vars, program) => {
+    const whileIdx = findMatch(program, name, 'While');
+    jumpTo(ts, whileIdx);
+  },
+});
+
+export const Loop = (name) => ({
+  type: 'Loop',
+  name,
+  label: 'loop {',
+  expandable: false,
+  isBlocking: null,
+  exec: (ts) => { advance(ts); },
+});
+
+export const EndLoop = (name) => ({
+  type: 'EndLoop',
+  name,
+  label: '}',
+  expandable: false,
+  isBlocking: null,
+  exec: (ts, vars, program) => {
+    const loopIdx = findMatch(program, name, 'Loop');
+    jumpTo(ts, loopIdx);
+  },
+});

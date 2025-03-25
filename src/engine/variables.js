@@ -1,3 +1,9 @@
+export const boolVar = (name, defaultValue) => ({
+  name,
+  kind: 'bool',
+  value: defaultValue,
+});
+
 export const intVar = (name, defaultValue) => ({
   name,
   kind: 'int',
@@ -6,6 +12,8 @@ export const intVar = (name, defaultValue) => ({
 
 export const varDisplay = (v) => {
   switch (v.kind) {
+    case 'bool':
+      return String(v.value);
     case 'int':
       return String(v.value);
     default:
