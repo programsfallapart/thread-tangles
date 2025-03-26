@@ -459,6 +459,11 @@ button.btn-next:hover:not(:disabled) {
   color: var(--white);
 }
 
+.var-chip-eq {
+  font-size: 13px;
+  color: var(--cyan-dim);
+}
+
 .var-chip-value {
   font-size: 14px;
   font-weight: bold;

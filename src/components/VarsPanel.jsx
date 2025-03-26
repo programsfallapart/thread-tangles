@@ -10,6 +10,7 @@ export function VarsPanel({ vars }) {
       {entries.map((v) => (
         <div key={v.name} className={`var-chip var-chip--${varKind(v)}`}>
           <span className="var-chip-name">{v.name}</span>
+          <span className="var-chip-eq">=</span>
           <span className="var-chip-value">{varDisplay(v)}</span>
         </div>
       ))}

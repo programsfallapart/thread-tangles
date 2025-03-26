@@ -2,8 +2,8 @@ import { createLevel, Thread, autoIndent } from '../engine/state.js';
 import { boolVar } from '../engine/variables.js';
 import { V, Lit, Eq } from '../engine/expressions.js';
 import {
-  While, EndWhile, Assign,
-  CriticalSection, Flavor,
+  While, EndWhile, Assign, Flavor,
+  CriticalSection,
 } from '../engine/instructions.js';
 
 export const U1 = createLevel({
@@ -13,11 +13,12 @@ export const U1 = createLevel({
   briefing: `Both threads use \`claimed\` as a homemade lock.
 Each thread spins while \`claimed == true\`, sets it to \`true\`, enters the protected region, then resets it to \`false\`.
 
+Read it as: wait until free, grab it, work, release.
+
 This looks correct but isn't. The check and the write are two separate steps. Another thread can slip in between them.`,
   victoryText: 'Both threads passed the spin-check before either set claimed = true. A plain boolean is never enough for mutual exclusion.',
   threads: [
     Thread('Thread 1', autoIndent([
-      Flavor('request_access()'),
       While(Eq(V('claimed'), Lit(true)), 'wait'),
       Flavor('/* spin */'),
       EndWhile('wait'),
@@ -26,7 +27,6 @@ This looks correct but isn't. The check and the write are two separate steps. An
       Assign('claimed', Lit(false)),
     ])),
     Thread('Thread 2', autoIndent([
-      Flavor('request_access()'),
       While(Eq(V('claimed'), Lit(true)), 'wait'),
       Flavor('/* spin */'),
       EndWhile('wait'),
