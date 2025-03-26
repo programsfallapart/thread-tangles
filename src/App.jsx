@@ -57,17 +57,23 @@ function useEngine(level) {
 
 export default function App() {
   const [level, setLevel] = useState(getLevelFromUrl);
+  const [outcomeOpen, setOutcomeOpen] = useState(true);
   const { state, victory, step, expand, undo, reset } = useEngine(level);
 
   const handleSelect = useCallback((lvl) => {
     setLevelInUrl(lvl.id);
     setLevel(lvl);
+    setOutcomeOpen(true);
   }, []);
 
   const handleBack = useCallback(() => {
     setLevelInUrl(null);
     setLevel(null);
+    setOutcomeOpen(true);
   }, []);
+
+  const handleReset = useCallback(() => { reset(); setOutcomeOpen(true); }, [reset]);
+  const handleUndo = useCallback(() => { undo(); setOutcomeOpen(true); }, [undo]);
 
   const currentIndex = ALL_LEVELS.findIndex((l) => l.id === level?.id);
   const nextLevel = currentIndex >= 0 && currentIndex < ALL_LEVELS.length - 1
@@ -113,16 +119,17 @@ export default function App() {
               ))}
             </div>
             <div className="thread-controls">
-              <button className="btn-undo" onClick={undo}>Undo</button>
-              <button className="btn-reset" onClick={reset}>Reset</button>
+              <button className="btn-undo" onClick={handleUndo}>Undo</button>
+              <button className="btn-reset" onClick={handleReset}>Reset</button>
             </div>
             {level.briefing && <Briefing text={level.briefing} />}
-            {victory && (
+            {victory && outcomeOpen && (
               <Outcome
                 outcome={victory}
-                onReset={reset}
-                onUndo={undo}
+                onReset={handleReset}
+                onUndo={handleUndo}
                 onNext={victory.type === 'win' && handleNext}
+                onClose={() => setOutcomeOpen(false)}
               />
             )}
           </>

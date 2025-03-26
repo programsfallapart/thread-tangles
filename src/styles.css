@@ -481,7 +481,25 @@ button.btn-next:hover:not(:disabled) {
   z-index: 100;
 }
 
+.outcome-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--white-dim);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.outcome-close:hover {
+  color: var(--white);
+}
+
 .outcome-box {
+  position: relative;
   border: 2px solid var(--cyan);
   background: var(--bg-deep);
   padding: 32px 48px;
