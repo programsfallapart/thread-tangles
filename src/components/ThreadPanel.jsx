@@ -75,14 +75,14 @@ export function ThreadPanel({ thread, vars, onStep, onExpand, victory }) {
 
       {!done && !victory && (
         <div className="btn-row" style={{ padding: '8px 12px', borderTop: '1px solid var(--grey-dim)' }}>
+          <button className="btn-step" onClick={() => onStep(id)}>
+            Step
+          </button>
           {canExpand && (
             <button className="btn-expand" onClick={() => onExpand(id)}>
               Expand
             </button>
           )}
-          <button className="btn-step" onClick={() => onStep(id)}>
-            Step
-          </button>
         </div>
       )}
     </div>
