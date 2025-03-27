@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { createEngine } from './engine/state.js';
 import { T1, T2 } from './levels/tutorial.js';
-import { U1 } from './levels/unsync.js';
+import { U1, U2 } from './levels/unsync.js';
 import { ThreadPanel } from './components/ThreadPanel.jsx';
 import { VarsPanel } from './components/VarsPanel.jsx';
 import { Outcome } from './components/Outcome.jsx';
@@ -17,7 +17,7 @@ const CAMPAIGN = [
   {
     name: '2 — Shared State',
     description: 'Exploit non-atomic operations on shared variables.',
-    levels: [U1],
+    levels: [U1, U2],
   },
 ];
 
