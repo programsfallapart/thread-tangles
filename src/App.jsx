@@ -87,10 +87,12 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <span className="app-title">THREAD TANGLES</span>
+        <span className="app-title" onClick={handleBack} style={{ cursor: level ? 'pointer' : 'default' }}>
+          THREAD TANGLES
+        </span>
         {level
           ? <span className="app-subtitle text-amber">{level.name}</span>
-          : <span className="app-subtitle">concurrency exploit trainer</span>
+          : <span className="app-subtitle">a concurrency puzzle game</span>
         }
         <span style={{ flex: 1 }} />
         {level && (
