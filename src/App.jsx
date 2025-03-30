@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { createEngine } from './engine/state.js';
 import { T1, T2 } from './levels/tutorial.js';
 import { U1, U2 } from './levels/unsync.js';
@@ -29,7 +29,7 @@ function getLevelFromUrl() {
 }
 
 function setLevelInUrl(id) {
-  const url = id ? `?level=${encodeURIComponent(id)}` : window.location.pathname;
+  const url = id ? `/play?level=${encodeURIComponent(id)}` : '/';
   window.history.pushState(null, '', url);
 }
 
@@ -58,6 +58,15 @@ function useEngine(level) {
 export default function App() {
   const [level, setLevel] = useState(getLevelFromUrl);
   const [outcomeOpen, setOutcomeOpen] = useState(true);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setLevel(getLevelFromUrl());
+      setOutcomeOpen(true);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const { state, victory, step, expand, undo, reset } = useEngine(level);
 
   const handleSelect = useCallback((lvl) => {

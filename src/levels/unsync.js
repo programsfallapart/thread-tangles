@@ -10,7 +10,7 @@ import {
 export const U1 = createLevel({
   id: '2.1',
   name: '2.1 · Homemade Lock',
-  description: 'A boolean flag guards the protected region — but the check and the set are two separate steps.',
+  description: 'A boolean flag guards the protected region but the check and the set are two separate steps.',
   briefing: `Both threads use \`claimed\` as a homemade lock.
 Each thread spins while \`claimed == true\`, sets it to \`true\`, enters the protected region, then resets it to \`false\`.
 
