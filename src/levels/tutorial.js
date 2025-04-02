@@ -6,40 +6,27 @@ import { Flavor, CriticalSection, If, EndIf, Assign } from '../engine/instructio
 export const T1 = createLevel({
   id: '1.1',
   name: '1.1 · First Contact',
-  description: 'Get both threads into the protected region at the same time.',
+  description: 'Learn the basics. Two threads, a shared counter, and a guard that isn\'t as tight as it looks.',
   briefing:
-`The \`protected_region()\` is a guarded territory. Only one thread should be inside at a time.
+`Threads run concurrently. On one core the OS time-slices them. On multiple cores they run in true parallel, but only one thread can access a memory address at a time. Either way, the order is unpredictable.
 
-Your objective: break that rule.`,
-  victoryText: 'Both threads inside the protected region at once. This is a data race. The program is not thread-safe.',
+In this game, you play the scheduler. Each \`Step\` button advances one thread by one instruction. The sequence of steps you choose across threads is called an interleaving:
+
+  T1: ──■─────■──■──     ■ = one step
+  T2: ─────■────────■─
+  time ──────────────────→
+
+A critical section is code that assumes only one thread is inside at a time. If two threads are in it simultaneously, the program has a concurrency bug. 
+
+Each thread increments \`count\` then checks \`if (count == 1)\` to enter the critical section. Only one should ever pass.
+
+But \`count = count + 1\` is not atomic. Click \`Expand\` to reveal the two-step read-then-write hiding inside.
+
+Your mission: find the interleaving that reproduces the bug.`,
+  victoryText: 'Bug reproduced. Both reads saw count == 0, both writes set count = 1, both guards passed.',
   threads: [
     Thread('Thread 1', autoIndent([
-      Flavor('initialize()'),
-      CriticalSection(),
-    ])),
-    Thread('Thread 2', autoIndent([
-      Flavor('initialize()'),
-      CriticalSection(),
-    ])),
-  ],
-  variables: [],
-});
-
-export const T2 = createLevel({
-  id: '1.2',
-  name: '1.2 · Non-Atomic Ops',
-  description: 'Assignments look like one step but are secretly two. Exploit the gap between read and write.',
-  briefing:
-`Assignments are NOT atomic. At the CPU level, \`count = count + 1\` compiles to two memory operations:
-  step A  read:  \`temp = count + 1\`
-  step B  write: \`count = temp\`
-
-If two threads both run step A before either runs step B, they both read the same stale value of \`count\`.
-
-Click \`Expand\` on an assignment to reveal both sub-steps.`,
-  victoryText: 'Both reads happened before either write. Both if(count == 1) checks passed. Textbook read-modify-write race.',
-  threads: [
-    Thread('Thread 1', autoIndent([
+      Flavor('prepare()'),
       Assign('count', Add(V('count'), Lit(1))),
       If(Eq(V('count'), Lit(1)), 'gate'),
       CriticalSection(),

@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { createEngine } from './engine/state.js';
-import { T1, T2 } from './levels/tutorial.js';
+import { T1 } from './levels/tutorial.js';
 import { U1, U2 } from './levels/unsync.js';
 import { ThreadPanel } from './components/ThreadPanel.jsx';
 import { VarsPanel } from './components/VarsPanel.jsx';
@@ -12,7 +12,7 @@ const CAMPAIGN = [
   {
     name: '1 — Boot Sequence',
     description: 'Learn to schedule threads and trigger race conditions.',
-    levels: [T1, T2],
+    levels: [T1],
   },
   {
     name: '2 — Shared State',

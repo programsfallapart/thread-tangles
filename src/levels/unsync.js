@@ -10,14 +10,20 @@ import {
 export const U1 = createLevel({
   id: '2.1',
   name: '2.1 · Homemade Lock',
-  description: 'A boolean flag guards the protected region but the check and the set are two separate steps.',
-  briefing: `Both threads use \`claimed\` as a homemade lock.
-Each thread spins while \`claimed == true\`, sets it to \`true\`, enters the protected region, then resets it to \`false\`.
+  description: 'A boolean flag as a lock. The logic looks airtight. It isn\'t.',
+  briefing: `Both threads share a boolean \`claimed\` and use it as a homemade lock:
 
-Read it as: wait until free, grab it, work, release.
+  1. Wait until \`claimed == false\`
+  2. Set \`claimed = true\`
+  3. Enter the critical section
+  4. Set \`claimed = false\`
 
-This looks correct but isn't. The check and the write are two separate steps. Another thread can slip in between them.`,
-  victoryText: 'Both threads passed the spin-check before either set claimed = true. A plain boolean is never enough for mutual exclusion.',
+Only one thread should ever be inside.
+
+But the check and the set are two separate steps. The scheduler can switch threads between them.
+
+Your mission: find the interleaving that lets both threads through.`,
+  victoryText: 'Bug reproduced. Both threads passed the spin-check before either set claimed = true. A boolean is never enough.',
   threads: [
     Thread('Thread 1', autoIndent([
       While(Eq(V('claimed'), Lit(true)), 'wait'),
@@ -44,37 +50,38 @@ This looks correct but isn't. The check and the write are two separate steps. An
 export const U2 = createLevel({
   id: '2.2',
   name: '2.2 · Phantom Tick',
-  description: 'Two threads increment a shared score and enter when it hits their target — but Inc is not atomic.',
-  briefing: `Both threads share \`score\`. Each loop they call \`Inc(score)\`, then check if it matches their target.
+  description: 'Two threads share a counter. Both handlers fired at once.',
+  briefing: `Both threads share an \`errors\` counter. Each cycle, both threads:
 
-\`Inc\` is not atomic — press \`Expand\` to reveal its two sub-steps: read \`score\` into a temp register, then write it back incremented.
+  1. Increment \`errors\`
+  2. Check if it crossed their threshold
+  3. If yes, enter the recovery handler
 
-If two threads both read before either writes, they each compute the same new value. \`score\` advances by 1 instead of 2 — one tick is lost.
+Thread 1 fires at \`errors == 8\`. Thread 2 fires at \`errors == 6\`. They should never fire at the same time.
 
-Thread 1 enters when \`score == 8\`.
-Thread 2 enters when \`score == 6\`.
+But \`Inc\` is not atomic. Click \`Expand\` to see the read-then-write hiding inside.
 
-Use the lost tick to steer \`score\` into a state where both checks pass in the same round.`,
-  victoryText: 'A lost increment let both threads reach their targets without ever stepping on each other — non-atomic read-modify-write is not safe.',
+Your mission: find the interleaving that makes both thresholds fire in the same cycle.`,
+  victoryText: 'Bug reproduced. A phantom tick collapsed two increments into one. Both handlers fired at once.',
   threads: [
     Thread('Thread 1', autoIndent([
-      Loop('run'),
-      Inc('score'),
-      If(Eq(V('score'), Lit(8)), 'chk1'),
+      Loop('cycle'),
+      Inc('errors'),
+      If(Eq(V('errors'), Lit(8)), 'page'),
       CriticalSection(),
-      EndIf('chk1'),
-      EndLoop('run'),
+      EndIf('page'),
+      EndLoop('cycle'),
     ])),
     Thread('Thread 2', autoIndent([
-      Loop('run'),
-      Inc('score'),
-      If(Eq(V('score'), Lit(6)), 'chk2'),
+      Loop('cycle'),
+      Inc('errors'),
+      If(Eq(V('errors'), Lit(6)), 'restart'),
       CriticalSection(),
-      EndIf('chk2'),
-      EndLoop('run'),
+      EndIf('restart'),
+      EndLoop('cycle'),
     ])),
   ],
   variables: [
-    intVar('score', 0),
+    intVar('errors', 0),
   ],
 });
