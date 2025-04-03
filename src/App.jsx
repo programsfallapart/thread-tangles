@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { createEngine } from './engine/state.js';
 import { T1 } from './levels/tutorial.js';
 import { U1, U2 } from './levels/unsync.js';
+import { L1 } from './levels/locks.js';
 import { ThreadPanel } from './components/ThreadPanel.jsx';
 import { VarsPanel } from './components/VarsPanel.jsx';
 import { Outcome } from './components/Outcome.jsx';
@@ -18,6 +19,11 @@ const CAMPAIGN = [
     name: '2 — Shared State',
     description: 'Exploit non-atomic operations on shared variables.',
     levels: [U1, U2],
+  },
+  {
+    name: '3 — Locks & Deadlocks',
+    description: 'Mutual exclusion protects data. But who protects the locks?',
+    levels: [L1],
   },
 ];
 

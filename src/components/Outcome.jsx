@@ -7,7 +7,7 @@ export function Outcome({ outcome, onReset, onUndo, onNext, onClose }) {
       <div className={`outcome-box${isWin ? '' : ' lose'}`}>
         <button className="outcome-close" onClick={onClose}>✕</button>
         <div className="outcome-title">
-          {isWin ? '// RACE TRIGGERED' : '// SAFE EXIT'}
+          {isWin ? '// BUG TRIGGERED' : '// SAFE EXIT'}
         </div>
         <p className="outcome-reason">{outcome.reason}</p>
         <div className="btn-row" style={{ justifyContent: 'center' }}>
