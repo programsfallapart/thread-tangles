@@ -36,6 +36,16 @@ export const Flavor = (text) => ({
   exec: (ts) => { advance(ts); },
 });
 
+export const Failure = (label, reason) => ({
+  type: 'Failure',
+  label,
+  expandable: false,
+  isBlocking: null,
+  exec: (_ts, _vars, _prog, ctx) => {
+    ctx.setOutcome('win', reason);
+  },
+});
+
 export const CriticalSection = () => ({
   type: 'CriticalSection',
   label: 'protected_region();',
@@ -136,6 +146,43 @@ export const AtomicInc = (varName) => ({
     vars[varName].value++;
     advance(ts);
   },
+});
+
+export const IfLong = (expression, name) => ({
+  type: 'IfLong',
+  name,
+  label: `if (${expression.label}) {`,
+  expandable: false,
+  isBlocking: null,
+  exec: (ts, vars, program) => {
+    if (expression.evaluate(ts, vars)) {
+      advance(ts);
+    } else {
+      const elseIdx = findMatch(program, name, 'Else');
+      jumpTo(ts, elseIdx + 1);
+    }
+  },
+});
+
+export const Else = (name) => ({
+  type: 'Else',
+  name,
+  label: '} else {',
+  expandable: false,
+  isBlocking: null,
+  exec: (ts, vars, program) => {
+    const endIdx = findMatch(program, name, 'EndIfLong');
+    jumpTo(ts, endIdx);
+  },
+});
+
+export const EndIfLong = (name) => ({
+  type: 'EndIfLong',
+  name,
+  label: '}',
+  expandable: false,
+  isBlocking: null,
+  exec: (ts) => { advance(ts); },
 });
 
 export const While = (expression, name) => ({
