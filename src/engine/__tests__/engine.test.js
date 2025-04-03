@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { Lit, V, Add, Eq } from '../expressions.js';
-import { intVar, varDisplay } from '../variables.js';
+import { Lit, V, Add, Eq, Neq, MonTryEnter } from '../expressions.js';
+import { intVar, objVar, varDisplay } from '../variables.js';
 import {
-  Noop, Flavor, CriticalSection, Assign, Inc, AtomicInc,
-  If, EndIf, While, EndWhile, Loop, EndLoop,
+  Noop, Flavor, Failure, CriticalSection, Assign, Inc, AtomicInc,
+  If, EndIf, IfLong, Else, EndIfLong, While, EndWhile, Loop, EndLoop,
   findMatch, advance, jumpTo,
 } from '../instructions.js';
+import { MonEnter, MonExit } from '../sync.js';
 import { createEngine, createLevel, Thread, autoIndent } from '../state.js';
 
 const makeEngine = (threads, variables = []) =>
@@ -258,5 +259,132 @@ describe('reset', () => {
     engine.reset();
     expect(engine.getState().vars.x.value).toBe(0);
     expect(engine.getState().threads[0].pc[0]).toBe(0);
+  });
+});
+
+describe('Neq expression', () => {
+  it('returns true for different values', () => {
+    expect(Neq(Lit(1), Lit(2)).evaluate()).toBe(true);
+  });
+
+  it('returns false for equal values', () => {
+    expect(Neq(Lit(3), Lit(3)).evaluate()).toBe(false);
+  });
+});
+
+describe('IfLong / Else / EndIfLong', () => {
+  it('enters if branch when true', () => {
+    const prog = [IfLong(Lit(true), 'b'), Noop(), Else('b'), Noop(), EndIfLong('b')];
+    const engine = makeEngine([Thread('T', prog)]);
+    engine.step(0);
+    expect(engine.getState().threads[0].pc[0]).toBe(1);
+  });
+
+  it('jumps to else branch when false', () => {
+    const prog = [IfLong(Lit(false), 'b'), Noop(), Else('b'), Noop(), EndIfLong('b')];
+    const engine = makeEngine([Thread('T', prog)]);
+    engine.step(0);
+    expect(engine.getState().threads[0].pc[0]).toBe(3);
+  });
+
+  it('skips else after completing if branch', () => {
+    const prog = [IfLong(Lit(true), 'b'), Noop(), Else('b'), Noop(), EndIfLong('b'), Noop()];
+    const engine = makeEngine([Thread('T', prog)]);
+    engine.step(0); // if(true) → advance to 1
+    engine.step(0); // Noop → advance to 2 (Else)
+    engine.step(0); // Else → jump to EndIfLong(4)
+    expect(engine.getState().threads[0].pc[0]).toBe(4);
+  });
+});
+
+describe('Failure instruction', () => {
+  it('sets win outcome with reason', () => {
+    const engine = makeEngine([
+      Thread('T', [Failure('assert(x > 0);', 'Assertion failed: x must be positive')]),
+    ]);
+    engine.step(0);
+    expect(engine.checkVictory()?.type).toBe('win');
+    expect(engine.checkVictory()?.reason).toContain('Assertion failed');
+  });
+});
+
+describe('MonEnter / MonExit', () => {
+  it('acquires and releases a lock', () => {
+    const engine = makeEngine(
+      [Thread('T', [MonEnter('m'), MonExit('m')])],
+      [objVar('m')]
+    );
+    engine.step(0);
+    expect(engine.getState().vars.m.lockCount).toBe(1);
+    expect(engine.getState().vars.m.lastLockedByThread).toBe(0);
+    engine.step(0);
+    expect(engine.getState().vars.m.lockCount).toBe(0);
+    expect(engine.getState().vars.m.lastLockedByThread).toBeNull();
+  });
+
+  it('blocks a second thread when lock is held', () => {
+    const engine = makeEngine(
+      [
+        Thread('A', [MonEnter('m'), Noop(), MonExit('m')]),
+        Thread('B', [MonEnter('m'), MonExit('m')]),
+      ],
+      [objVar('m')]
+    );
+    engine.step(0); // A acquires lock
+    const bState = engine.getState().threads[1];
+    const blocking = MonEnter('m').isBlocking(bState, engine.getState().vars);
+    expect(blocking).toBeTruthy();
+  });
+
+  it('detects deadlock when both threads block', () => {
+    const engine = makeEngine(
+      [
+        Thread('A', [MonEnter('x'), MonEnter('y'), MonExit('y'), MonExit('x')]),
+        Thread('B', [MonEnter('y'), MonEnter('x'), MonExit('x'), MonExit('y')]),
+      ],
+      [objVar('x'), objVar('y')]
+    );
+    engine.step(0); // A locks x
+    engine.step(1); // B locks y
+    // Now A wants y (held by B) and B wants x (held by A) → deadlock
+    expect(engine.checkVictory()?.type).toBe('win');
+  });
+});
+
+describe('MonTryEnter expression', () => {
+  it('acquires lock and returns true when free', () => {
+    const vars = { m: objVar('m') };
+    const ts = { id: 0 };
+    expect(MonTryEnter('m').evaluate(ts, vars)).toBe(true);
+    expect(vars.m.lockCount).toBe(1);
+    expect(vars.m.lastLockedByThread).toBe(0);
+  });
+
+  it('returns false when held by another thread', () => {
+    const vars = { m: objVar('m') };
+    vars.m.lastLockedByThread = 1;
+    vars.m.lockCount = 1;
+    expect(MonTryEnter('m').evaluate({ id: 0 }, vars)).toBe(false);
+    expect(vars.m.lockCount).toBe(1);
+  });
+});
+
+describe('objVar display', () => {
+  it('shows unlocked state', () => {
+    expect(varDisplay(objVar('m'))).toBe('[unlocked]');
+  });
+
+  it('shows locked state with thread', () => {
+    const v = objVar('m');
+    v.lastLockedByThread = 0;
+    v.lockCount = 1;
+    expect(varDisplay(v)).toBe('[locked: thread 1]');
+  });
+
+  it('shows reentrant depth', () => {
+    const v = objVar('m');
+    v.lastLockedByThread = 1;
+    v.lockCount = 3;
+    expect(varDisplay(v)).toBe('[locked: thread 2, depth 3]');
   });
 });
