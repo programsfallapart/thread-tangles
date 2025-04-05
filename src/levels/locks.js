@@ -3,7 +3,7 @@ import { objVar, intVar, boolVar } from '../engine/variables.js';
 import { V, Lit, Neq, Add, MonTryEnter } from '../engine/expressions.js';
 import {
   Loop, EndLoop, CriticalSection, If, EndIf,
-  IfLong, Else, EndIfLong, Failure, Assign,
+  Failure, Assign,
 } from '../engine/instructions.js';
 import { MonEnter, MonExit } from '../engine/sync.js';
 
@@ -55,93 +55,46 @@ Your mission: make Thread 1 observe \`x != y\`.`,
 
 export const L2 = createLevel({
   id: '3.2',
-  name: '3.2 · Crossfire',
-  description: 'Two threads, two locks, one impossible wait.',
+  name: '3.2 · Crossed Swords',
+  description: 'Two locks, opposite order, total standstill.',
   briefing:
-`A deadlock occurs when all threads wait for locks held by each other.
+`A deadlock occurs when every thread is blocked, each waiting for a lock held by another. No thread can make progress. The program freezes forever.
 
-Thread 1 acquires \`door1\` then tries to acquire \`door2\`.
-Thread 2 acquires \`door2\` then tries to acquire \`door1\`.
+\`tryLock(lockA)\` attempts to acquire \`lockA\` without blocking. If free, it takes the lock and returns \`true\`. If already held, it returns \`false\` immediately and skips the guarded block.
 
-If each thread holds one lock and waits for the other, neither can ever proceed.
+Thread 1 tries to acquire \`lockA\` first, then \`lockB\`. Thread 2 acquires them in the opposite order: \`lockB\` first, then \`lockA\`. The \`ready\` flag lets Thread 2 know when Thread 1 has started.
 
-Cause this deadlock to win.`,
-  victoryText: 'Classic deadlock: each thread held one lock and waited for the other. Neither could ever proceed.',
-  threads: [
-    Thread('Thread 1', autoIndent([
-      MonEnter('door1'),
-      MonEnter('door2'),
-      CriticalSection(),
-      MonExit('door1'),
-      MonExit('door2'),
-    ])),
-    Thread('Thread 2', autoIndent([
-      MonEnter('door2'),
-      MonEnter('door1'),
-      CriticalSection(),
-      MonExit('door2'),
-      MonExit('door1'),
-    ])),
-  ],
-  variables: [
-    objVar('door1'),
-    objVar('door2'),
-  ],
-});
+If both threads each hold one lock and need the other, neither can proceed.
 
-export const L3 = createLevel({
-  id: '3.3',
-  name: '3.3 · Triple Knot',
-  description: 'Three locks, a flag, and a hidden deadlock.',
-  briefing:
-`\`Monitor.TryEnter(lk)\` tries to acquire \`lk\` without blocking.
-If free, it locks and returns \`true\`. If taken, it returns \`false\` immediately.
-
-Locks are reentrant: a thread that already holds \`lk\` can enter it again and succeed.
-The lock only fully releases when \`Monitor.Exit\` is called as many times as it was entered.
-
-Two threads, three locks, one boolean flag. Find the deadlock.`,
-  victoryText: 'The first thread accumulated lock entries without matching exits, starving the second. Combined with mismatched lock ordering, a deadlock formed.',
+Your mission: cause the deadlock.`,
+  victoryText: 'Deadlock confirmed. Opposite lock ordering is the classic recipe: thread 1 holds lockA and wants lockB, thread 2 holds lockB and wants lockA. Both wait forever.',
   threads: [
     Thread('Thread 1', autoIndent([
       Loop('run'),
-      IfLong(MonTryEnter('lk1'), 'branch'),
-      MonEnter('lk3'),
-      MonEnter('lk1'),
+      If(MonTryEnter('lockA'), 'acq'),
+      Assign('ready', Lit(true)),
+      MonEnter('lockB'),
       CriticalSection(),
-      MonExit('lk1'),
-      MonEnter('lk2'),
-      Assign('signal', Lit(false)),
-      MonExit('lk2'),
-      MonExit('lk3'),
-      Else('branch'),
-      MonEnter('lk2'),
-      Assign('signal', Lit(true)),
-      MonExit('lk2'),
-      EndIfLong('branch'),
+      MonExit('lockB'),
+      MonExit('lockA'),
+      EndIf('acq'),
       EndLoop('run'),
     ])),
     Thread('Thread 2', autoIndent([
       Loop('run'),
-      IfLong(V('signal'), 'branch'),
-      MonEnter('lk2'),
-      MonEnter('lk1'),
-      Assign('signal', Lit(false)),
+      If(V('ready'), 'go'),
+      MonEnter('lockB'),
+      MonEnter('lockA'),
       CriticalSection(),
-      MonExit('lk1'),
-      MonEnter('lk2'),
-      Else('branch'),
-      MonEnter('lk1'),
-      Assign('signal', Lit(false)),
-      MonExit('lk1'),
-      EndIfLong('branch'),
+      MonExit('lockA'),
+      MonExit('lockB'),
+      EndIf('go'),
       EndLoop('run'),
     ])),
   ],
   variables: [
-    objVar('lk1'),
-    objVar('lk2'),
-    objVar('lk3'),
-    boolVar('signal', false),
+    objVar('lockA'),
+    objVar('lockB'),
+    boolVar('ready', false),
   ],
 });
