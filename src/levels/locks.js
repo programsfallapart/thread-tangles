@@ -3,7 +3,7 @@ import { objVar, intVar, boolVar } from '../engine/variables.js';
 import { V, Lit, Neq, Add, MonTryEnter } from '../engine/expressions.js';
 import {
   Loop, EndLoop, CriticalSection, If, EndIf,
-  Failure, Assign,
+  IfLong, Else, EndIfLong, Failure, Assign,
 } from '../engine/instructions.js';
 import { MonEnter, MonExit } from '../engine/sync.js';
 
@@ -55,7 +55,7 @@ Your mission: make Thread 1 observe \`x != y\`.`,
 
 export const L2 = createLevel({
   id: '3.2',
-  name: '3.2 · Crossed Swords',
+  name: '3.2 · Locked Gates',
   description: 'Two locks, opposite order, total standstill.',
   briefing:
 `A deadlock occurs when every thread is blocked, each waiting for a lock held by another. No thread can make progress. The program freezes forever.
@@ -96,5 +96,53 @@ Your mission: cause the deadlock.`,
     objVar('lockA'),
     objVar('lockB'),
     boolVar('ready', false),
+  ],
+});
+
+export const L3 = createLevel({
+  id: '3.3',
+  name: '3.3 · The Hidden Path',
+  description: 'A fallback path hides a deadly lock ordering.',
+  briefing:
+`Thread 1 uses \`tryLock\` to attempt \`lockA\`. If it succeeds, it acquires \`lockB\` next, the same order Thread 2 uses. Safe.
+
+But when \`tryLock(lockA)\` fails, Thread 1 falls into the \`else\` branch and acquires \`lockB\` first, then \`lockA\`, the opposite order from Thread 2.
+
+Thread 2 always acquires \`lockA\` first, then \`lockB\`. Under normal conditions, Thread 1 takes the safe path and both threads agree on the ordering.
+
+But if Thread 2 already holds \`lockA\` when Thread 1 arrives, the \`tryLock\` fails. Thread 1 takes the hidden path, and now the two threads acquire locks in opposite order.
+
+Your mission: force Thread 1 into the else branch and cause the deadlock.`,
+  victoryText: 'The safe path and the fallback path used opposite lock orderings. Under contention, the fallback fired and deadlock followed.',
+  threads: [
+    Thread('Thread 1', autoIndent([
+      Loop('run'),
+      IfLong(MonTryEnter('lockA'), 'path'),
+      MonEnter('lockB'),
+      CriticalSection(),
+      MonExit('lockB'),
+      MonExit('lockA'),
+      Else('path'),
+      MonEnter('lockB'),
+      MonEnter('lockA'),
+      CriticalSection(),
+      MonExit('lockA'),
+      MonExit('lockB'),
+      EndIfLong('path'),
+      EndLoop('run'),
+    ])),
+    Thread('Thread 2', autoIndent([
+      Loop('run'),
+      MonEnter('lockA'),
+      MonEnter('lockB'),
+      CriticalSection(),
+      MonExit('lockB'),
+      MonExit('lockA'),
+      EndLoop('run'),
+    ])),
+  ],
+  variables: [
+    objVar('lockA'),
+    objVar('lockB'),
   ],
 });
