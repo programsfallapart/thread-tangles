@@ -7,17 +7,55 @@ import {
   findMatch, advance, jumpTo,
 } from '../instructions.js';
 import { MonEnter, MonExit } from '../sync.js';
-import { createEngine, createLevel, Thread, autoIndent } from '../state.js';
+import { createLevel, Thread, autoIndent } from '../state.js';
+import {
+  canRecordExpand,
+  canRecordStep,
+  checkVictoryState,
+  createInitialState,
+  createLevelModel,
+  expandState,
+  getPublicState,
+  stepState,
+} from '../core.js';
 
-const makeEngine = (threads, variables = []) =>
-  createEngine(createLevel({
+const makeEngine = (threads, variables = []) => {
+  const level = createLevel({
     id: 'test',
     name: 'Test',
     description: '',
     victoryText: '',
     threads,
     variables,
-  }));
+  });
+  const levelModel = createLevelModel(level);
+  const freshState = () => createInitialState(levelModel);
+  let present = freshState();
+  const history = [];
+
+  return {
+    getState: () => getPublicState(levelModel, present),
+    step: (tid) => {
+      if (!canRecordStep(levelModel, present, tid)) return;
+      history.push(present);
+      present = stepState(levelModel, present, tid);
+    },
+    expand: (tid) => {
+      if (!canRecordExpand(levelModel, present, tid)) return;
+      history.push(present);
+      present = expandState(levelModel, present, tid);
+    },
+    undo: () => {
+      if (history.length === 0) return;
+      present = history.pop();
+    },
+    reset: () => {
+      history.length = 0;
+      present = freshState();
+    },
+    checkVictory: () => checkVictoryState(levelModel, present),
+  };
+};
 
 describe('expressions', () => {
   it('Lit evaluates to its value', () => {
@@ -386,5 +424,45 @@ describe('objVar display', () => {
     v.lastLockedByThread = 1;
     v.lockCount = 3;
     expect(varDisplay(v)).toBe('[locked: thread 2, depth 3]');
+  });
+});
+
+describe('core transitions are immutable', () => {
+  it('stepState returns a new state without mutating input', () => {
+    const level = createLevel({
+      id: 'immut-step',
+      name: 'Immutability Step',
+      description: '',
+      victoryText: '',
+      threads: [Thread('T', [Assign('x', Lit(9))])],
+      variables: [intVar('x', 0)],
+    });
+    const model = createLevelModel(level);
+    const prev = createInitialState(model);
+
+    const next = stepState(model, prev, 0);
+
+    expect(prev.vars.x.value).toBe(0);
+    expect(next.vars.x.value).toBe(9);
+    expect(next).not.toBe(prev);
+  });
+
+  it('expandState returns a new state without mutating input', () => {
+    const level = createLevel({
+      id: 'immut-expand',
+      name: 'Immutability Expand',
+      description: '',
+      victoryText: '',
+      threads: [Thread('T', [Assign('x', Lit(1))])],
+      variables: [intVar('x', 0)],
+    });
+    const model = createLevelModel(level);
+    const prev = createInitialState(model);
+
+    const next = expandState(model, prev, 0);
+
+    expect(prev.threads[0].expanded).toBe(false);
+    expect(next.threads[0].expanded).toBe(true);
+    expect(next).not.toBe(prev);
   });
 });

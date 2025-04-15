@@ -1,5 +1,14 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { createEngine } from './engine/state.js';
+import { useState, useCallback, useEffect, useMemo, useReducer } from 'react';
+import {
+  canRecordExpand,
+  canRecordStep,
+  checkVictoryState,
+  createInitialState,
+  createLevelModel,
+  expandState,
+  getPublicState,
+  stepState,
+} from './engine/core.js';
 import { T1 } from './levels/tutorial.js';
 import { U1, U2, U3 } from './levels/unsync.js';
 import { L1, L2, L3 } from './levels/locks.js';
@@ -39,24 +48,85 @@ function setLevelInUrl(id) {
   window.history.pushState(null, '', url);
 }
 
-function useEngine(level) {
-  const engineRef = useRef(null);
-  const [, setTick] = useState(0);
+const initialSession = { present: null, history: [] };
 
-  if (!engineRef.current || engineRef.current._level !== level) {
-    engineRef.current = level ? createEngine(level) : null;
-    if (engineRef.current) engineRef.current._level = level;
+function engineSessionReducer(session, action) {
+  if (action.type === 'LOAD_LEVEL') {
+    return action.levelModel
+      ? { present: createInitialState(action.levelModel), history: [] }
+      : initialSession;
   }
 
-  const refresh = useCallback(() => setTick((t) => t + 1), []);
+  const { levelModel } = action;
+  if (!levelModel || !session.present) return session;
 
-  const step = useCallback((tid) => { engineRef.current?.step(tid); refresh(); }, [refresh]);
-  const expand = useCallback((tid) => { engineRef.current?.expand(tid); refresh(); }, [refresh]);
-  const undo = useCallback(() => { engineRef.current?.undo(); refresh(); }, [refresh]);
-  const reset = useCallback(() => { engineRef.current?.reset(); refresh(); }, [refresh]);
+  if (action.type === 'STEP') {
+    if (!canRecordStep(levelModel, session.present, action.tid)) return session;
+    return {
+      present: stepState(levelModel, session.present, action.tid),
+      history: [...session.history, session.present],
+    };
+  }
 
-  const state = engineRef.current?.getState() ?? null;
-  const victory = engineRef.current?.checkVictory() ?? null;
+  if (action.type === 'EXPAND') {
+    if (!canRecordExpand(levelModel, session.present, action.tid)) return session;
+    return {
+      present: expandState(levelModel, session.present, action.tid),
+      history: [...session.history, session.present],
+    };
+  }
+
+  if (action.type === 'UNDO') {
+    if (session.history.length === 0) return session;
+    return {
+      present: session.history[session.history.length - 1],
+      history: session.history.slice(0, -1),
+    };
+  }
+
+  if (action.type === 'RESET') {
+    return {
+      present: createInitialState(levelModel),
+      history: [],
+    };
+  }
+
+  return session;
+}
+
+function useImmediateEngine(level) {
+  const levelModel = useMemo(
+    () => (level ? createLevelModel(level) : null),
+    [level]
+  );
+  const [session, dispatch] = useReducer(engineSessionReducer, initialSession);
+
+  useEffect(() => {
+    dispatch({ type: 'LOAD_LEVEL', levelModel });
+  }, [levelModel]);
+
+  const step = useCallback((tid) => {
+    dispatch({ type: 'STEP', tid, levelModel });
+  }, [levelModel]);
+
+  const expand = useCallback((tid) => {
+    dispatch({ type: 'EXPAND', tid, levelModel });
+  }, [levelModel]);
+
+  const undo = useCallback(() => {
+    dispatch({ type: 'UNDO', levelModel });
+  }, [levelModel]);
+
+  const reset = useCallback(() => {
+    dispatch({ type: 'RESET', levelModel });
+  }, [levelModel]);
+
+  const state = levelModel && session.present
+    ? getPublicState(levelModel, session.present)
+    : null;
+  const victory = levelModel && session.present
+    ? checkVictoryState(levelModel, session.present)
+    : null;
 
   return { state, victory, step, expand, undo, reset };
 }
@@ -73,7 +143,7 @@ export default function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-  const { state, victory, step, expand, undo, reset } = useEngine(level);
+  const { state, victory, step, expand, undo, reset } = useImmediateEngine(level);
 
   const handleSelect = useCallback((lvl) => {
     setLevelInUrl(lvl.id);
