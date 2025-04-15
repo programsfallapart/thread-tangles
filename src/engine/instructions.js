@@ -36,6 +36,14 @@ export const Flavor = (text) => ({
   exec: (ts) => { advance(ts); },
 });
 
+export const ProtectedRegion = () => ({
+  type: 'ProtectedRegion',
+  label: 'protected_region();',
+  expandable: false,
+  isBlocking: null,
+  exec: (ts) => { advance(ts); },
+});
+
 export const Failure = (label, reason) => ({
   type: 'Failure',
   label,
@@ -44,14 +52,6 @@ export const Failure = (label, reason) => ({
   exec: (_ts, _vars, _prog, ctx) => {
     ctx.setOutcome('win', reason);
   },
-});
-
-export const CriticalSection = () => ({
-  type: 'CriticalSection',
-  label: 'protected_region();',
-  expandable: false,
-  isBlocking: null,
-  exec: (ts) => { advance(ts); },
 });
 
 export const If = (expression, name) => ({
@@ -77,75 +77,6 @@ export const EndIf = (name) => ({
   expandable: false,
   isBlocking: null,
   exec: (ts) => { advance(ts); },
-});
-
-export const Assign = (varName, expression) => ({
-  type: 'Assign',
-  label: `${varName} = ${expression.label};`,
-  expandable: true,
-  isBlocking: null,
-  expand: () => [
-    {
-      label: `temp = ${expression.label}`,
-      isBlocking: null,
-      exec: (ts, vars) => {
-        ts.temp = expression.evaluate(ts, vars);
-        advance(ts);
-      },
-    },
-    {
-      label: `${varName} = temp`,
-      isBlocking: null,
-      exec: (ts, vars) => {
-        vars[varName].value = ts.temp;
-        advance(ts);
-      },
-    },
-  ],
-  exec: (ts, vars) => {
-    vars[varName].value = expression.evaluate(ts, vars);
-    advance(ts);
-  },
-});
-
-export const Inc = (varName) => ({
-  type: 'Inc',
-  label: `${varName}++;`,
-  expandable: true,
-  isBlocking: null,
-  expand: () => [
-    {
-      label: `temp = ${varName} + 1`,
-      isBlocking: null,
-      exec: (ts, vars) => {
-        ts.temp = vars[varName].value + 1;
-        advance(ts);
-      },
-    },
-    {
-      label: `${varName} = temp`,
-      isBlocking: null,
-      exec: (ts, vars) => {
-        vars[varName].value = ts.temp;
-        advance(ts);
-      },
-    },
-  ],
-  exec: (ts, vars) => {
-    vars[varName].value++;
-    advance(ts);
-  },
-});
-
-export const AtomicInc = (varName) => ({
-  type: 'AtomicInc',
-  label: `Interlocked.Increment(ref ${varName});`,
-  expandable: false,
-  isBlocking: null,
-  exec: (ts, vars) => {
-    vars[varName].value++;
-    advance(ts);
-  },
 });
 
 export const IfLong = (expression, name) => ({
@@ -231,5 +162,74 @@ export const EndLoop = (name) => ({
   exec: (ts, vars, program) => {
     const loopIdx = findMatch(program, name, 'Loop');
     jumpTo(ts, loopIdx);
+  },
+});
+
+export const Assign = (varName, expression) => ({
+  type: 'Assign',
+  label: `${varName} = ${expression.label};`,
+  expandable: true,
+  isBlocking: null,
+  expand: () => [
+    {
+      label: `temp = ${expression.label}`,
+      isBlocking: null,
+      exec: (ts, vars) => {
+        ts.temp = expression.evaluate(ts, vars);
+        advance(ts);
+      },
+    },
+    {
+      label: `${varName} = temp`,
+      isBlocking: null,
+      exec: (ts, vars) => {
+        vars[varName].value = ts.temp;
+        advance(ts);
+      },
+    },
+  ],
+  exec: (ts, vars) => {
+    vars[varName].value = expression.evaluate(ts, vars);
+    advance(ts);
+  },
+});
+
+export const Inc = (varName) => ({
+  type: 'Inc',
+  label: `${varName}++;`,
+  expandable: true,
+  isBlocking: null,
+  expand: () => [
+    {
+      label: `temp = ${varName} + 1`,
+      isBlocking: null,
+      exec: (ts, vars) => {
+        ts.temp = vars[varName].value + 1;
+        advance(ts);
+      },
+    },
+    {
+      label: `${varName} = temp`,
+      isBlocking: null,
+      exec: (ts, vars) => {
+        vars[varName].value = ts.temp;
+        advance(ts);
+      },
+    },
+  ],
+  exec: (ts, vars) => {
+    vars[varName].value++;
+    advance(ts);
+  },
+});
+
+export const AtomicInc = (varName) => ({
+  type: 'AtomicInc',
+  label: `Interlocked.Increment(ref ${varName});`,
+  expandable: false,
+  isBlocking: null,
+  exec: (ts, vars) => {
+    vars[varName].value++;
+    advance(ts);
   },
 });

@@ -165,7 +165,7 @@ export const checkVictoryState = (levelModel, state) => {
 
   const atCritSec = state.threads.filter((ts, i) => {
     if (ts.expanded || ts.pc[0] >= levelModel.programs[i].length) return false;
-    return levelModel.programs[i][ts.pc[0]]?.type === 'CriticalSection';
+    return levelModel.programs[i][ts.pc[0]]?.type === 'ProtectedRegion';
   });
   if (atCritSec.length >= 2) {
     return {

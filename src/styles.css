@@ -250,11 +250,11 @@ body::before {
   text-decoration-color: var(--grey-dim);
 }
 
-.instruction-row.critical-section {
+.instruction-row.protected-region {
   color: var(--red);
 }
 
-.instruction-row.critical-section.current {
+.instruction-row.protected-region.current {
   background-color: rgba(239, 95, 95, 0.08);
   color: var(--red);
 }

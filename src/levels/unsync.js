@@ -4,7 +4,7 @@ import { V, Lit, Add, Sub, Eq, Neq } from '../engine/expressions.js';
 import {
   While, EndWhile, Assign, Flavor, Failure,
   Loop, EndLoop, Inc, If, EndIf,
-  CriticalSection,
+  ProtectedRegion,
 } from '../engine/instructions.js';
 
 export const U1 = createLevel({
@@ -15,7 +15,7 @@ export const U1 = createLevel({
 
   1. Wait until \`claimed == false\`
   2. Set \`claimed = true\`
-  3. Enter the critical section
+  3. Enter the protected region
   4. Set \`claimed = false\`
 
 Only one thread should ever be inside.
@@ -30,7 +30,7 @@ Your mission: find the interleaving that lets both threads through.`,
       Flavor('/* spin */'),
       EndWhile('wait'),
       Assign('claimed', Lit(true)),
-      CriticalSection(),
+      ProtectedRegion(),
       Assign('claimed', Lit(false)),
     ])),
     Thread('Thread 2', autoIndent([
@@ -38,7 +38,7 @@ Your mission: find the interleaving that lets both threads through.`,
       Flavor('/* spin */'),
       EndWhile('wait'),
       Assign('claimed', Lit(true)),
-      CriticalSection(),
+      ProtectedRegion(),
       Assign('claimed', Lit(false)),
     ])),
   ],
@@ -108,7 +108,7 @@ Your mission: use the lost tick to steer \`errors\` so both thresholds fire in t
       Loop('cycle'),
       Inc('errors'),
       If(Eq(V('errors'), Lit(8)), 'page'),
-      CriticalSection(),
+      ProtectedRegion(),
       EndIf('page'),
       EndLoop('cycle'),
     ])),
@@ -116,7 +116,7 @@ Your mission: use the lost tick to steer \`errors\` so both thresholds fire in t
       Loop('cycle'),
       Inc('errors'),
       If(Eq(V('errors'), Lit(6)), 'restart'),
-      CriticalSection(),
+      ProtectedRegion(),
       EndIf('restart'),
       EndLoop('cycle'),
     ])),

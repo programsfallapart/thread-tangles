@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Lit, V, Add, Eq, Neq, MonTryEnter } from '../expressions.js';
 import { intVar, objVar, varDisplay } from '../variables.js';
 import {
-  Noop, Flavor, Failure, CriticalSection, Assign, Inc, AtomicInc,
+  Noop, Flavor, Failure, ProtectedRegion, Assign, Inc, AtomicInc,
   If, EndIf, IfLong, Else, EndIfLong, While, EndWhile, Loop, EndLoop,
   findMatch, advance, jumpTo,
 } from '../instructions.js';
@@ -258,20 +258,20 @@ describe('undo', () => {
   });
 });
 
-describe('checkVictory — CriticalSection overlap', () => {
-  it('detects two threads at CriticalSection', () => {
+describe('checkVictory — ProtectedRegion overlap', () => {
+  it('detects two threads at ProtectedRegion', () => {
     const engine = makeEngine([
-      Thread('A', [CriticalSection()]),
-      Thread('B', [CriticalSection()]),
+      Thread('A', [ProtectedRegion()]),
+      Thread('B', [ProtectedRegion()]),
     ]);
     const result = engine.checkVictory();
     expect(result?.type).toBe('win');
   });
 
-  it('no win if only one thread is at CriticalSection', () => {
+  it('no win if only one thread is at ProtectedRegion', () => {
     const engine = makeEngine([
-      Thread('A', [CriticalSection()]),
-      Thread('B', [Noop(), CriticalSection()]),
+      Thread('A', [ProtectedRegion()]),
+      Thread('B', [Noop(), ProtectedRegion()]),
     ]);
     expect(engine.checkVictory()).toBeNull();
   });

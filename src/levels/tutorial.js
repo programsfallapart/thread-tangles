@@ -1,7 +1,7 @@
 import { createLevel, Thread, autoIndent } from '../engine/state.js';
 import { intVar } from '../engine/variables.js';
 import { V, Eq, Lit, Add } from '../engine/expressions.js';
-import { Flavor, CriticalSection, If, EndIf, Assign } from '../engine/instructions.js';
+import { Flavor, ProtectedRegion, If, EndIf, Assign } from '../engine/instructions.js';
 
 export const T1 = createLevel({
   id: '1.1',
@@ -16,9 +16,9 @@ In this game, you play the scheduler. Each \`Step\` button advances one thread b
   T2: ─────■────────■─
   time ──────────────────→
 
-A critical section is code that assumes only one thread is inside at a time. If two threads are in it simultaneously, the program has a concurrency bug. 
+A protected region is code that assumes only one thread is inside at a time. If two threads are in it simultaneously, the program has a concurrency bug. 
 
-Each thread increments \`count\` then checks \`if (count == 1)\` to enter the critical section. Only one should ever pass.
+Each thread increments \`count\` then checks \`if (count == 1)\` to enter the protected region. Only one should ever pass.
 
 But \`count = count + 1\` is not atomic. Click \`Expand\` to reveal the two-step read-then-write hiding inside.
 
@@ -29,14 +29,14 @@ Your mission: find the interleaving that reproduces the bug.`,
       Flavor('prepare()'),
       Assign('count', Add(V('count'), Lit(1))),
       If(Eq(V('count'), Lit(1)), 'gate'),
-      CriticalSection(),
+      ProtectedRegion(),
       EndIf('gate'),
     ])),
     Thread('Thread 2', autoIndent([
       Flavor('prepare()'),
       Assign('count', Add(V('count'), Lit(1))),
       If(Eq(V('count'), Lit(1)), 'gate'),
-      CriticalSection(),
+      ProtectedRegion(),
       EndIf('gate'),
     ])),
   ],

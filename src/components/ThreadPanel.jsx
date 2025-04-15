@@ -34,7 +34,7 @@ export function ThreadPanel({ thread, vars, onStep, onExpand, victory }) {
                 'instruction-row',
                 isCurrent ? 'current' : '',
                 isPast && !isCurrent ? 'executed' : '',
-                instr.type === 'CriticalSection' ? 'critical-section' : '',
+                instr.type === 'ProtectedRegion' ? 'protected-region' : '',
               ].filter(Boolean).join(' ')}
             >
               <span

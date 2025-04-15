@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { Assign, CriticalSection } from '../instructions.js';
+import { Assign, ProtectedRegion } from '../instructions.js';
 import { Lit } from '../expressions.js';
 import { intVar } from '../variables.js';
 import { Thread, createLevel } from '../state.js';
@@ -78,8 +78,8 @@ describe('core immutability guards', () => {
 
   it('checkVictoryState does not mutate frozen levelModel or state', () => {
     const { levelModel, state } = makeModelAndState([
-      Thread('A', [CriticalSection()]),
-      Thread('B', [CriticalSection()]),
+      Thread('A', [ProtectedRegion()]),
+      Thread('B', [ProtectedRegion()]),
     ]);
 
     deepFreeze(levelModel);
