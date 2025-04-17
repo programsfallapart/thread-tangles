@@ -13,7 +13,7 @@ import { T1 } from './levels/tutorial.js';
 import { U1, U2, U3 } from './levels/unsync.js';
 import { L1, L2, L3 } from './levels/locks.js';
 import { ThreadPanel } from './components/ThreadPanel.jsx';
-import { VarsPanel } from './components/VarsPanel.jsx';
+import { SharedMemoryPanel } from './components/SharedMemoryPanel.jsx';
 import { Outcome } from './components/Outcome.jsx';
 import { LevelSelect } from './components/LevelSelect.jsx';
 import { Briefing } from './components/Briefing.jsx';
@@ -192,7 +192,7 @@ export default function App() {
 
         {level && state && (
           <>
-            <VarsPanel vars={state.vars} />
+            <SharedMemoryPanel vars={state.vars} />
             <div className="thread-grid">
               {state.threads.map((ts) => (
                 <ThreadPanel

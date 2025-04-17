@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { MonEnter, MonExit } from '../sync.js';
 import { Noop } from '../instructions.js';
-import { objVar } from '../variables.js';
+import { lockVar } from '../sharedVars.js';
 import { makeSession, Thread } from './testHarness.js';
 
 describe('monitor lock instructions', () => {
   it('lock then unlock returns monitor state to unlocked', () => {
     const session = makeSession(
       [Thread('T', [MonEnter('m'), MonExit('m')])],
-      [objVar('m')]
+      [lockVar('m')]
     );
 
     session.step(0);
@@ -28,7 +28,7 @@ describe('monitor lock instructions', () => {
         Thread('A', [MonEnter('m'), Noop(), MonExit('m')]),
         Thread('B', [MonEnter('m'), MonExit('m')]),
       ],
-      [objVar('m')]
+      [lockVar('m')]
     );
 
     session.step(0);
@@ -43,7 +43,7 @@ describe('monitor lock instructions', () => {
   it('unlocking from a non-owner thread produces a win outcome with explicit reason', () => {
     const session = makeSession(
       [Thread('A', [MonExit('m')])],
-      [objVar('m')]
+      [lockVar('m')]
     );
 
     session.step(0);
@@ -59,7 +59,7 @@ describe('monitor lock instructions', () => {
         Thread('A', [MonEnter('x'), MonEnter('y'), MonExit('y'), MonExit('x')]),
         Thread('B', [MonEnter('y'), MonEnter('x'), MonExit('x'), MonExit('y')]),
       ],
-      [objVar('x'), objVar('y')]
+      [lockVar('x'), lockVar('y')]
     );
 
     session.step(0);

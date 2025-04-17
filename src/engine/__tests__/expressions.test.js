@@ -8,7 +8,7 @@ import {
   Sub,
   V,
 } from '../expressions.js';
-import { intVar, objVar, varDisplay } from '../variables.js';
+import { intVar, lockVar, displayVar } from '../sharedVars.js';
 
 describe('expression evaluation', () => {
   it('literal expression evaluates to its own value', () => {
@@ -63,7 +63,7 @@ describe('expression evaluation', () => {
 
 describe('monitor try-enter expression', () => {
   it('acquires a free lock and increments depth for the caller thread', () => {
-    const vars = { m: objVar('m') };
+    const vars = { m: lockVar('m') };
     const threadState = { id: 0 };
 
     const acquired = MonTryEnter('m').evaluate(threadState, vars);
@@ -74,7 +74,7 @@ describe('monitor try-enter expression', () => {
   });
 
   it('returns false and keeps lock state unchanged when owned by another thread', () => {
-    const vars = { m: objVar('m') };
+    const vars = { m: lockVar('m') };
     vars.m.lastLockedByThread = 1;
     vars.m.lockCount = 1;
 
@@ -95,13 +95,13 @@ describe('variable display formatting', () => {
     },
     {
       name: 'unlocked monitor variables render as unlocked',
-      variable: objVar('m'),
+      variable: lockVar('m'),
       expected: '[unlocked]',
     },
     {
       name: 'single-depth monitor lock renders owner thread',
       variable: (() => {
-        const v = objVar('m');
+        const v = lockVar('m');
         v.lastLockedByThread = 0;
         v.lockCount = 1;
         return v;
@@ -111,7 +111,7 @@ describe('variable display formatting', () => {
     {
       name: 'reentrant monitor lock renders owner and depth',
       variable: (() => {
-        const v = objVar('m');
+        const v = lockVar('m');
         v.lastLockedByThread = 1;
         v.lockCount = 3;
         return v;
@@ -119,6 +119,6 @@ describe('variable display formatting', () => {
       expected: '[locked: thread 2, depth 3]',
     },
   ])('$name', ({ variable, expected }) => {
-    expect(varDisplay(variable)).toBe(expected);
+    expect(displayVar(variable)).toBe(expected);
   });
 });

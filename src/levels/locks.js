@@ -1,5 +1,5 @@
 import { createLevel, Thread, autoIndent } from '../engine/state.js';
-import { objVar, intVar, boolVar } from '../engine/variables.js';
+import { lockVar, intVar, boolVar } from '../engine/sharedVars.js';
 import { V, Lit, Neq, Add, MonTryEnter } from '../engine/expressions.js';
 import {
   Loop, EndLoop, ProtectedRegion, If, EndIf,
@@ -47,7 +47,7 @@ Your mission: make Thread 1 observe \`x != y\`.`,
     ])),
   ],
   variables: [
-    objVar('mtx'),
+    lockVar('mtx'),
     intVar('x', 0),
     intVar('y', 0),
   ],
@@ -93,8 +93,8 @@ Your mission: cause the deadlock.`,
     ])),
   ],
   variables: [
-    objVar('lockA'),
-    objVar('lockB'),
+    lockVar('lockA'),
+    lockVar('lockB'),
     boolVar('ready', false),
   ],
 });
@@ -142,7 +142,7 @@ Your mission: force Thread 1 into the else branch and cause the deadlock.`,
     ])),
   ],
   variables: [
-    objVar('lockA'),
-    objVar('lockB'),
+    lockVar('lockA'),
+    lockVar('lockB'),
   ],
 });

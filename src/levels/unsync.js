@@ -1,5 +1,5 @@
 import { createLevel, Thread, autoIndent } from '../engine/state.js';
-import { boolVar, intVar } from '../engine/variables.js';
+import { boolVar, intVar } from '../engine/sharedVars.js';
 import { V, Lit, Add, Sub, Eq, Neq } from '../engine/expressions.js';
 import {
   While, EndWhile, Assign, Flavor, Failure,

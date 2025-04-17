@@ -20,7 +20,7 @@ import {
   While,
 } from '../instructions.js';
 import { Eq, Lit, V } from '../expressions.js';
-import { intVar } from '../variables.js';
+import { intVar } from '../sharedVars.js';
 import { autoIndent } from '../state.js';
 import { makeSession, Thread } from './testHarness.js';
 

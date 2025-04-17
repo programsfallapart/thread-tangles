@@ -1,5 +1,5 @@
 import { createLevel, Thread, autoIndent } from '../engine/state.js';
-import { intVar } from '../engine/variables.js';
+import { intVar } from '../engine/sharedVars.js';
 import { V, Eq, Lit, Add } from '../engine/expressions.js';
 import { Flavor, ProtectedRegion, If, EndIf, Assign } from '../engine/instructions.js';
 

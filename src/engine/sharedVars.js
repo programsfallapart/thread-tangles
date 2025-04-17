@@ -10,22 +10,22 @@ export const intVar = (name, defaultValue) => ({
   value: defaultValue,
 });
 
-export const objVar = (name) => ({
+export const lockVar = (name) => ({
   name,
-  kind: 'object',
+  kind: 'lock',
   value: null,
   lastLockedByThread: null,
   lockCount: 0,
   waiting: [],
 });
 
-export const varDisplay = (v) => {
+export const displayVar = (v) => {
   switch (v.kind) {
     case 'bool':
       return String(v.value);
     case 'int':
       return String(v.value);
-    case 'object':
+    case 'lock':
       if (v.lockCount <= 0) return '[unlocked]';
       return v.lockCount > 1
         ? `[locked: thread ${v.lastLockedByThread + 1}, depth ${v.lockCount}]`
@@ -34,5 +34,3 @@ export const varDisplay = (v) => {
       return String(v.value);
   }
 };
-
-export const varKind = (v) => v.kind;

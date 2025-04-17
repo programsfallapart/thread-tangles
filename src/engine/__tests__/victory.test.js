@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Noop, ProtectedRegion } from '../instructions.js';
 import { MonEnter, MonExit } from '../sync.js';
-import { objVar } from '../variables.js';
+import { lockVar } from '../sharedVars.js';
 import { makeSession, Thread } from './testHarness.js';
 
 describe('victory and loss outcomes', () => {
@@ -32,7 +32,7 @@ describe('victory and loss outcomes', () => {
         Thread('A', [MonEnter('x'), MonEnter('y'), MonExit('y'), MonExit('x')]),
         Thread('B', [MonEnter('y'), MonEnter('x'), MonExit('x'), MonExit('y')]),
       ],
-      [objVar('x'), objVar('y')]
+      [lockVar('x'), lockVar('y')]
     );
 
     session.step(0);

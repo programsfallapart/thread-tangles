@@ -1,6 +1,6 @@
-import { varDisplay, varKind } from '../engine/variables.js';
+import { displayVar } from '../engine/sharedVars.js';
 
-export function VarsPanel({ vars }) {
+export function SharedMemoryPanel({ vars }) {
   const entries = Object.values(vars);
   if (entries.length === 0) return null;
 
@@ -8,10 +8,10 @@ export function VarsPanel({ vars }) {
     <div className="vars-bar">
       <span className="vars-bar-label">shared memory</span>
       {entries.map((v) => (
-        <div key={v.name} className={`var-chip var-chip--${varKind(v)}`}>
+        <div key={v.name} className={`var-chip var-chip--${v.kind}`}>
           <span className="var-chip-name">{v.name}</span>
           <span className="var-chip-eq">=</span>
-          <span className="var-chip-value">{varDisplay(v)}</span>
+          <span className="var-chip-value">{displayVar(v)}</span>
         </div>
       ))}
     </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Assign, Noop, ProtectedRegion } from '../instructions.js';
 import { Lit } from '../expressions.js';
-import { intVar } from '../variables.js';
+import { intVar } from '../sharedVars.js';
 import {
   canRecordExpand,
   canRecordStep,
