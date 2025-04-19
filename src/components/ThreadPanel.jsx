@@ -1,13 +1,13 @@
-export function ThreadPanel({ thread, vars, onStep, onExpand, victory }) {
+export function ThreadPanel({ thread, memory, onStep, onExpand, victory }) {
   const { id, name, pc, expanded, subSteps, program, done, asleep } = thread;
 
   const blocked = !done && (() => {
     if (expanded && subSteps) {
       const sub = subSteps[pc[1]];
-      return Boolean(sub?.isBlocking?.(thread, vars));
+      return Boolean(sub?.isBlocking?.(thread, memory));
     }
     const instr = program?.[pc[0]];
-    return Boolean(instr?.isBlocking?.(thread, vars));
+    return Boolean(instr?.isBlocking?.(thread, memory));
   })();
 
   const statusLabel = done ? 'done' : asleep ? 'sleeping' : blocked ? 'blocked' : 'ready';
@@ -54,7 +54,7 @@ export function ThreadPanel({ thread, vars, onStep, onExpand, victory }) {
             <ul className="sub-instruction-list">
               {subSteps.map((sub, si) => {
                 const isCurrent = si === pc[1];
-                const isSubBlocked = isCurrent && Boolean(sub?.isBlocking?.(thread, vars));
+                const isSubBlocked = isCurrent && Boolean(sub?.isBlocking?.(thread, memory));
                 return (
                   <li
                     key={si}

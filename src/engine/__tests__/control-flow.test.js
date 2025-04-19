@@ -45,18 +45,18 @@ describe('instruction pointer helpers', () => {
       expectedExpanded: false,
     },
   ])('$name', ({ input, expectedPc, expectedExpanded }) => {
-    const ts = { ...input };
-    advance(ts);
-    expect(ts.pc).toEqual(expectedPc);
-    expect(ts.expanded).toBe(expectedExpanded);
+    const threadState = { ...input };
+    advance(threadState);
+    expect(threadState.pc).toEqual(expectedPc);
+    expect(threadState.expanded).toBe(expectedExpanded);
   });
 
   it('jumpTo moves the thread to a new line and clears expansion mode', () => {
-    const ts = { pc: [3, 1], expanded: true, subStepCount: 2 };
-    jumpTo(ts, 7);
-    expect(ts.pc).toEqual([7, 0]);
-    expect(ts.expanded).toBe(false);
-    expect(ts.subStepCount).toBe(0);
+    const threadState = { pc: [3, 1], expanded: true, subStepCount: 2 };
+    jumpTo(threadState, 7);
+    expect(threadState.pc).toEqual([7, 0]);
+    expect(threadState.expanded).toBe(false);
+    expect(threadState.subStepCount).toBe(0);
   });
 
   it('findMatch returns the matching block terminator index for a named block', () => {
@@ -84,7 +84,7 @@ describe('basic instruction execution', () => {
     session.step(0);
     const state = session.getState();
 
-    expect(state.vars.x.value).toBe(99);
+    expect(state.memory.x.value).toBe(99);
     expect(state.threads[0].pc).toEqual([1, 0]);
   });
 
@@ -99,11 +99,11 @@ describe('basic instruction execution', () => {
 
     session.step(0);
     expect(session.getState().threads[0].pc).toEqual([0, 1]);
-    expect(session.getState().vars.x.value).toBe(0);
+    expect(session.getState().memory.x.value).toBe(0);
 
     session.step(0);
     const state = session.getState();
-    expect(state.vars.x.value).toBe(5);
+    expect(state.memory.x.value).toBe(5);
     expect(state.threads[0].expanded).toBe(false);
     expect(state.threads[0].pc).toEqual([1, 0]);
   });
@@ -127,7 +127,7 @@ describe('basic instruction execution', () => {
       [intVar('n', initial)]
     );
     session.step(0);
-    expect(session.getState().vars.n.value).toBe(expected);
+    expect(session.getState().memory.n.value).toBe(expected);
   });
 });
 
@@ -167,7 +167,7 @@ describe('branching and looping semantics', () => {
     session.step(0);
 
     const state = session.getState();
-    expect(state.vars.i.value).toBe(1);
+    expect(state.memory.i.value).toBe(1);
     expect(state.threads[0].pc[0]).toBe(3);
   });
 

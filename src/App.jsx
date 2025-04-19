@@ -192,13 +192,13 @@ export default function App() {
 
         {level && state && (
           <>
-            <SharedMemoryPanel vars={state.vars} />
+            <SharedMemoryPanel memory={state.memory} />
             <div className="thread-grid">
               {state.threads.map((ts) => (
                 <ThreadPanel
                   key={ts.id}
                   thread={ts}
-                  vars={state.vars}
+                  memory={state.memory}
                   onStep={step}
                   onExpand={expand}
                   victory={victory}

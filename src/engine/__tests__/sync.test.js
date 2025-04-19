@@ -13,13 +13,13 @@ describe('monitor lock instructions', () => {
 
     session.step(0);
     const afterLock = session.getState();
-    expect(afterLock.vars.m.lockCount).toBe(1);
-    expect(afterLock.vars.m.lastLockedByThread).toBe(0);
+    expect(afterLock.memory.m.lockCount).toBe(1);
+    expect(afterLock.memory.m.lastLockedByThread).toBe(0);
 
     session.step(0);
     const afterUnlock = session.getState();
-    expect(afterUnlock.vars.m.lockCount).toBe(0);
-    expect(afterUnlock.vars.m.lastLockedByThread).toBeNull();
+    expect(afterUnlock.memory.m.lockCount).toBe(0);
+    expect(afterUnlock.memory.m.lastLockedByThread).toBeNull();
   });
 
   it('second thread is reported as blocked while the first thread holds the lock', () => {
@@ -34,7 +34,7 @@ describe('monitor lock instructions', () => {
     session.step(0);
     const state = session.getState();
     const blockedThread = state.threads[1];
-    const reason = MonEnter('m').isBlocking(blockedThread, state.vars);
+    const reason = MonEnter('m').isBlocking(blockedThread, state.memory);
 
     expect(typeof reason).toBe('string');
     expect(reason).toContain('Waiting for thread 1');

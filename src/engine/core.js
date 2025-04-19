@@ -7,19 +7,19 @@ const clonePlain = (value) => {
 
 const cloneVar = (v) => clonePlain(v);
 
-const cloneVars = (vars) =>
+const cloneMemoryVars = (memoryVars) =>
   Object.fromEntries(
-    Object.entries(vars).map(([name, value]) => [name, cloneVar(value)])
+    Object.entries(memoryVars).map(([name, value]) => [name, cloneVar(value)])
   );
 
-const cloneThread = (ts) => ({
-  ...ts,
-  pc: [ts.pc[0], ts.pc[1]],
+const cloneThread = (threadState) => ({
+  ...threadState,
+  pc: [threadState.pc[0], threadState.pc[1]],
 });
 
 const cloneState = (state) => ({
   threads: state.threads.map(cloneThread),
-  vars: cloneVars(state.vars),
+  memory: cloneMemoryVars(state.memory),
   outcome: state.outcome ? { ...state.outcome } : null,
 });
 
@@ -33,7 +33,7 @@ const initThreadState = (thread, index) => ({
   asleep: false,
 });
 
-const initVars = (variables) =>
+const initMemoryVars = (variables) =>
   Object.fromEntries(
     variables.map((v) => [v.name, cloneVar(v)])
   );
@@ -45,18 +45,18 @@ export const createLevelModel = (level) => ({
 
 export const createInitialState = (levelModel) => ({
   threads: levelModel.level.threads.map((t, i) => initThreadState(t, i)),
-  vars: initVars(levelModel.level.variables),
+  memory: initMemoryVars(levelModel.level.variables),
   outcome: null,
 });
 
 const getThreadProgram = (levelModel, tid) => levelModel.programs[tid] || [];
 
 export const getThreadSubSteps = (levelModel, state, tid) => {
-  const ts = state.threads[tid];
-  if (!ts?.expanded) return null;
+  const threadState = state.threads[tid];
+  if (!threadState?.expanded) return null;
 
   const program = getThreadProgram(levelModel, tid);
-  const instr = program[ts.pc[0]];
+  const instr = program[threadState.pc[0]];
   if (!instr?.expandable || !instr.expand) return null;
 
   return instr.expand();
@@ -64,11 +64,11 @@ export const getThreadSubSteps = (levelModel, state, tid) => {
 
 export const getPublicState = (levelModel, state) => ({
   ...state,
-  threads: state.threads.map((ts, i) => ({
-    ...ts,
+  threads: state.threads.map((threadState, i) => ({
+    ...threadState,
     program: levelModel.programs[i],
     subSteps: getThreadSubSteps(levelModel, state, i),
-    done: ts.pc[0] >= levelModel.programs[i].length,
+    done: threadState.pc[0] >= levelModel.programs[i].length,
   })),
 });
 
@@ -86,47 +86,47 @@ const makeCtx = (state) => ({
 
 export const canRecordStep = (levelModel, state, tid) => {
   if (state.outcome) return false;
-  const ts = state.threads[tid];
+  const threadState = state.threads[tid];
   const program = levelModel.programs[tid];
-  if (!ts || !program) return false;
-  return ts.pc[0] < program.length;
+  if (!threadState || !program) return false;
+  return threadState.pc[0] < program.length;
 };
 
 export const canRecordExpand = (levelModel, state, tid) => {
   if (state.outcome) return false;
-  const ts = state.threads[tid];
+  const threadState = state.threads[tid];
   const program = levelModel.programs[tid];
-  if (!ts || !program || ts.expanded) return false;
-  const instr = program[ts.pc[0]];
+  if (!threadState || !program || threadState.expanded) return false;
+  const instr = program[threadState.pc[0]];
   return Boolean(instr?.expandable);
 };
 
 export const stepState = (levelModel, prevState, tid) => {
   if (!canRecordStep(levelModel, prevState, tid)) return prevState;
 
-  const tsPrev = prevState.threads[tid];
+  const prevThreadState = prevState.threads[tid];
   const nextState = cloneState(prevState);
-  const ts = nextState.threads[tid];
+  const threadState = nextState.threads[tid];
   const program = getThreadProgram(levelModel, tid);
   const ctx = makeCtx(nextState);
 
-  if (tsPrev.expanded) {
+  if (prevThreadState.expanded) {
     const subSteps = getThreadSubSteps(levelModel, nextState, tid);
     if (!subSteps) return prevState;
 
-    const sub = subSteps[ts.pc[1]];
+    const sub = subSteps[threadState.pc[1]];
     if (!sub) return prevState;
-    if (sub.isBlocking && sub.isBlocking(ts, nextState.vars)) return prevState;
+    if (sub.isBlocking && sub.isBlocking(threadState, nextState.memory)) return prevState;
 
-    sub.exec(ts, nextState.vars, ctx);
+    sub.exec(threadState, nextState.memory, ctx);
     return nextState;
   }
 
-  const instr = program[ts.pc[0]];
+  const instr = program[threadState.pc[0]];
   if (!instr) return prevState;
-  if (instr.isBlocking && instr.isBlocking(ts, nextState.vars)) return prevState;
+  if (instr.isBlocking && instr.isBlocking(threadState, nextState.memory)) return prevState;
 
-  instr.exec(ts, nextState.vars, program, ctx);
+  instr.exec(threadState, nextState.memory, program, ctx);
   return nextState;
 };
 
@@ -134,38 +134,38 @@ export const expandState = (levelModel, prevState, tid) => {
   if (!canRecordExpand(levelModel, prevState, tid)) return prevState;
 
   const nextState = cloneState(prevState);
-  const ts = nextState.threads[tid];
+  const threadState = nextState.threads[tid];
   const program = getThreadProgram(levelModel, tid);
-  const instr = program[ts.pc[0]];
+  const instr = program[threadState.pc[0]];
   if (!instr?.expandable || !instr.expand) return prevState;
 
   const subSteps = instr.expand();
-  ts.expanded = true;
-  ts.subStepCount = subSteps.length;
-  ts.pc[1] = 0;
+  threadState.expanded = true;
+  threadState.subStepCount = subSteps.length;
+  threadState.pc[1] = 0;
 
   return nextState;
 };
 
-const isThreadBlocked = (levelModel, state, ts, tid) => {
-  if (ts.pc[0] >= levelModel.programs[tid].length) return false;
+const isThreadBlocked = (levelModel, state, threadState, tid) => {
+  if (threadState.pc[0] >= levelModel.programs[tid].length) return false;
 
-  if (ts.expanded) {
+  if (threadState.expanded) {
     const subSteps = getThreadSubSteps(levelModel, state, tid);
-    const sub = subSteps?.[ts.pc[1]];
-    return Boolean(sub?.isBlocking?.(ts, state.vars));
+    const sub = subSteps?.[threadState.pc[1]];
+    return Boolean(sub?.isBlocking?.(threadState, state.memory));
   }
 
-  const instr = levelModel.programs[tid][ts.pc[0]];
-  return Boolean(instr?.isBlocking?.(ts, state.vars));
+  const instr = levelModel.programs[tid][threadState.pc[0]];
+  return Boolean(instr?.isBlocking?.(threadState, state.memory));
 };
 
 export const checkVictoryState = (levelModel, state) => {
   if (state.outcome) return state.outcome;
 
-  const atCritSec = state.threads.filter((ts, i) => {
-    if (ts.expanded || ts.pc[0] >= levelModel.programs[i].length) return false;
-    return levelModel.programs[i][ts.pc[0]]?.type === 'ProtectedRegion';
+  const atCritSec = state.threads.filter((threadState, i) => {
+    if (threadState.expanded || threadState.pc[0] >= levelModel.programs[i].length) return false;
+    return levelModel.programs[i][threadState.pc[0]]?.type === 'ProtectedRegion';
   });
   if (atCritSec.length >= 2) {
     return {
@@ -174,15 +174,15 @@ export const checkVictoryState = (levelModel, state) => {
     };
   }
 
-  const active = state.threads.filter((ts, i) => ts.pc[0] < levelModel.programs[i].length);
-  if (active.length > 0 && active.every((ts) => isThreadBlocked(levelModel, state, ts, ts.id))) {
+  const active = state.threads.filter((threadState, i) => threadState.pc[0] < levelModel.programs[i].length);
+  if (active.length > 0 && active.every((threadState) => isThreadBlocked(levelModel, state, threadState, threadState.id))) {
     return {
       type: 'win',
       reason: 'Deadlock! All threads are permanently blocked.',
     };
   }
 
-  const allDone = state.threads.every((ts, i) => ts.pc[0] >= levelModel.programs[i].length);
+  const allDone = state.threads.every((threadState, i) => threadState.pc[0] >= levelModel.programs[i].length);
   if (allDone && state.threads.length > 0) {
     return {
       type: 'lose',

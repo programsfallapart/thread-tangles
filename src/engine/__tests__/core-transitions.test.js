@@ -43,8 +43,8 @@ describe('pure core transition invariants', () => {
     const next = stepState(levelModel, prev, 0);
 
     expect(next).not.toBe(prev);
-    expect(next.vars.x.value).toBe(9);
-    expect(prev.vars.x.value).toBe(0);
+    expect(next.memory.x.value).toBe(9);
+    expect(prev.memory.x.value).toBe(0);
     expect(prev.threads[0].pc).toEqual([0, 0]);
   });
 
@@ -128,11 +128,11 @@ describe('transition gating and session history', () => {
     );
 
     session.step(0);
-    expect(session.getState().vars.x.value).toBe(9);
+    expect(session.getState().memory.x.value).toBe(9);
 
     session.undo();
     const restored = session.getState();
-    expect(restored.vars.x.value).toBe(0);
+    expect(restored.memory.x.value).toBe(0);
     expect(restored.threads[0].pc).toEqual([0, 0]);
   });
 
@@ -143,14 +143,14 @@ describe('transition gating and session history', () => {
     );
 
     session.step(0);
-    expect(session.getState().vars.x.value).toBe(7);
+    expect(session.getState().memory.x.value).toBe(7);
 
     session.reset();
-    expect(session.getState().vars.x.value).toBe(0);
+    expect(session.getState().memory.x.value).toBe(0);
     expect(session.getState().threads[0].pc).toEqual([0, 0]);
 
     session.undo();
-    expect(session.getState().vars.x.value).toBe(0);
+    expect(session.getState().memory.x.value).toBe(0);
     expect(session.getState().threads[0].pc).toEqual([0, 0]);
   });
 });

@@ -1,20 +1,20 @@
-export const advance = (ts) => {
-  if (ts.expanded) {
-    ts.pc[1]++;
-    if (ts.pc[1] >= ts.subStepCount) {
-      ts.expanded = false;
-      ts.subStepCount = 0;
-      ts.pc = [ts.pc[0] + 1, 0];
+export const advance = (threadState) => {
+  if (threadState.expanded) {
+    threadState.pc[1]++;
+    if (threadState.pc[1] >= threadState.subStepCount) {
+      threadState.expanded = false;
+      threadState.subStepCount = 0;
+      threadState.pc = [threadState.pc[0] + 1, 0];
     }
   } else {
-    ts.pc = [ts.pc[0] + 1, 0];
+    threadState.pc = [threadState.pc[0] + 1, 0];
   }
 };
 
-export const jumpTo = (ts, line) => {
-  ts.pc = [line, 0];
-  ts.expanded = false;
-  ts.subStepCount = 0;
+export const jumpTo = (threadState, line) => {
+  threadState.pc = [line, 0];
+  threadState.expanded = false;
+  threadState.subStepCount = 0;
 };
 
 export const findMatch = (program, name, type) =>
@@ -25,7 +25,7 @@ export const Noop = () => ({
   label: ';',
   expandable: false,
   isBlocking: null,
-  exec: (ts) => { advance(ts); },
+  exec: (threadState) => { advance(threadState); },
 });
 
 export const Flavor = (text) => ({
@@ -33,7 +33,7 @@ export const Flavor = (text) => ({
   label: `${text};`,
   expandable: false,
   isBlocking: null,
-  exec: (ts) => { advance(ts); },
+  exec: (threadState) => { advance(threadState); },
 });
 
 export const ProtectedRegion = () => ({
@@ -41,7 +41,7 @@ export const ProtectedRegion = () => ({
   label: 'protected_region();',
   expandable: false,
   isBlocking: null,
-  exec: (ts) => { advance(ts); },
+  exec: (threadState) => { advance(threadState); },
 });
 
 export const Failure = (label, reason) => ({
@@ -49,7 +49,7 @@ export const Failure = (label, reason) => ({
   label,
   expandable: false,
   isBlocking: null,
-  exec: (_ts, _vars, _prog, ctx) => {
+  exec: (_threadState, _memoryVars, _prog, ctx) => {
     ctx.setOutcome('win', reason);
   },
 });
@@ -60,12 +60,12 @@ export const If = (expression, name) => ({
   label: `if (${expression.label}) {`,
   expandable: false,
   isBlocking: null,
-  exec: (ts, vars, program) => {
-    if (expression.evaluate(ts, vars)) {
-      advance(ts);
+  exec: (threadState, memoryVars, program) => {
+    if (expression.evaluate(threadState, memoryVars)) {
+      advance(threadState);
     } else {
       const endIdx = findMatch(program, name, 'EndIf');
-      jumpTo(ts, endIdx);
+      jumpTo(threadState, endIdx);
     }
   },
 });
@@ -76,7 +76,7 @@ export const EndIf = (name) => ({
   label: '}',
   expandable: false,
   isBlocking: null,
-  exec: (ts) => { advance(ts); },
+  exec: (threadState) => { advance(threadState); },
 });
 
 export const IfLong = (expression, name) => ({
@@ -85,12 +85,12 @@ export const IfLong = (expression, name) => ({
   label: `if (${expression.label}) {`,
   expandable: false,
   isBlocking: null,
-  exec: (ts, vars, program) => {
-    if (expression.evaluate(ts, vars)) {
-      advance(ts);
+  exec: (threadState, memoryVars, program) => {
+    if (expression.evaluate(threadState, memoryVars)) {
+      advance(threadState);
     } else {
       const elseIdx = findMatch(program, name, 'Else');
-      jumpTo(ts, elseIdx + 1);
+      jumpTo(threadState, elseIdx + 1);
     }
   },
 });
@@ -101,9 +101,9 @@ export const Else = (name) => ({
   label: '} else {',
   expandable: false,
   isBlocking: null,
-  exec: (ts, vars, program) => {
+  exec: (threadState, _memoryVars, program) => {
     const endIdx = findMatch(program, name, 'EndIfLong');
-    jumpTo(ts, endIdx);
+    jumpTo(threadState, endIdx);
   },
 });
 
@@ -113,7 +113,7 @@ export const EndIfLong = (name) => ({
   label: '}',
   expandable: false,
   isBlocking: null,
-  exec: (ts) => { advance(ts); },
+  exec: (threadState) => { advance(threadState); },
 });
 
 export const While = (expression, name) => ({
@@ -122,12 +122,12 @@ export const While = (expression, name) => ({
   label: `while (${expression.label}) {`,
   expandable: false,
   isBlocking: null,
-  exec: (ts, vars, program) => {
-    if (expression.evaluate(ts, vars)) {
-      advance(ts);
+  exec: (threadState, memoryVars, program) => {
+    if (expression.evaluate(threadState, memoryVars)) {
+      advance(threadState);
     } else {
       const endIdx = findMatch(program, name, 'EndWhile');
-      jumpTo(ts, endIdx + 1);
+      jumpTo(threadState, endIdx + 1);
     }
   },
 });
@@ -138,9 +138,9 @@ export const EndWhile = (name) => ({
   label: '}',
   expandable: false,
   isBlocking: null,
-  exec: (ts, vars, program) => {
+  exec: (threadState, _memoryVars, program) => {
     const whileIdx = findMatch(program, name, 'While');
-    jumpTo(ts, whileIdx);
+    jumpTo(threadState, whileIdx);
   },
 });
 
@@ -150,7 +150,7 @@ export const Loop = (name) => ({
   label: 'loop {',
   expandable: false,
   isBlocking: null,
-  exec: (ts) => { advance(ts); },
+  exec: (threadState) => { advance(threadState); },
 });
 
 export const EndLoop = (name) => ({
@@ -159,9 +159,9 @@ export const EndLoop = (name) => ({
   label: '}',
   expandable: false,
   isBlocking: null,
-  exec: (ts, vars, program) => {
+  exec: (threadState, _memoryVars, program) => {
     const loopIdx = findMatch(program, name, 'Loop');
-    jumpTo(ts, loopIdx);
+    jumpTo(threadState, loopIdx);
   },
 });
 
@@ -174,23 +174,23 @@ export const Assign = (varName, expression) => ({
     {
       label: `temp = ${expression.label}`,
       isBlocking: null,
-      exec: (ts, vars) => {
-        ts.temp = expression.evaluate(ts, vars);
-        advance(ts);
+      exec: (threadState, memoryVars) => {
+        threadState.temp = expression.evaluate(threadState, memoryVars);
+        advance(threadState);
       },
     },
     {
       label: `${varName} = temp`,
       isBlocking: null,
-      exec: (ts, vars) => {
-        vars[varName].value = ts.temp;
-        advance(ts);
+      exec: (threadState, memoryVars) => {
+        memoryVars[varName].value = threadState.temp;
+        advance(threadState);
       },
     },
   ],
-  exec: (ts, vars) => {
-    vars[varName].value = expression.evaluate(ts, vars);
-    advance(ts);
+  exec: (threadState, memoryVars) => {
+    memoryVars[varName].value = expression.evaluate(threadState, memoryVars);
+    advance(threadState);
   },
 });
 
@@ -203,23 +203,23 @@ export const Inc = (varName) => ({
     {
       label: `temp = ${varName} + 1`,
       isBlocking: null,
-      exec: (ts, vars) => {
-        ts.temp = vars[varName].value + 1;
-        advance(ts);
+      exec: (threadState, memoryVars) => {
+        threadState.temp = memoryVars[varName].value + 1;
+        advance(threadState);
       },
     },
     {
       label: `${varName} = temp`,
       isBlocking: null,
-      exec: (ts, vars) => {
-        vars[varName].value = ts.temp;
-        advance(ts);
+      exec: (threadState, memoryVars) => {
+        memoryVars[varName].value = threadState.temp;
+        advance(threadState);
       },
     },
   ],
-  exec: (ts, vars) => {
-    vars[varName].value++;
-    advance(ts);
+  exec: (threadState, memoryVars) => {
+    memoryVars[varName].value++;
+    advance(threadState);
   },
 });
 
@@ -228,8 +228,8 @@ export const AtomicInc = (varName) => ({
   label: `Interlocked.Increment(ref ${varName});`,
   expandable: false,
   isBlocking: null,
-  exec: (ts, vars) => {
-    vars[varName].value++;
-    advance(ts);
+  exec: (threadState, memoryVars) => {
+    memoryVars[varName].value++;
+    advance(threadState);
   },
 });
