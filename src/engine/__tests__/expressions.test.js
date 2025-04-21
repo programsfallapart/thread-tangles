@@ -3,7 +3,6 @@ import {
   Add,
   Eq,
   Lit,
-  MonTryEnter,
   Neq,
   Sub,
   V,
@@ -58,31 +57,6 @@ describe('expression evaluation', () => {
     },
   ])('$name', ({ expr, expected }) => {
     expect(expr.evaluate()).toBe(expected);
-  });
-});
-
-describe('monitor try-enter expression', () => {
-  it('acquires a free lock and increments depth for the caller thread', () => {
-    const vars = { m: lockVar('m') };
-    const threadState = { id: 0 };
-
-    const acquired = MonTryEnter('m').evaluate(threadState, vars);
-
-    expect(acquired).toBe(true);
-    expect(vars.m.lastLockedByThread).toBe(0);
-    expect(vars.m.lockCount).toBe(1);
-  });
-
-  it('returns false and keeps lock state unchanged when owned by another thread', () => {
-    const vars = { m: lockVar('m') };
-    vars.m.lastLockedByThread = 1;
-    vars.m.lockCount = 1;
-
-    const acquired = MonTryEnter('m').evaluate({ id: 0 }, vars);
-
-    expect(acquired).toBe(false);
-    expect(vars.m.lastLockedByThread).toBe(1);
-    expect(vars.m.lockCount).toBe(1);
   });
 });
 

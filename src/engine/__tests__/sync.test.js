@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { MonEnter, MonExit } from '../sync.js';
-import { Noop } from '../instructions.js';
+import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../sync.js';
+import { Else, EndIf, EndIfLong, Noop } from '../instructions.js';
 import { lockVar } from '../sharedVars.js';
 import { makeSession, Thread } from './testHarness.js';
 
-describe('monitor lock instructions', () => {
-  it('lock then unlock returns monitor state to unlocked', () => {
+describe('lock instructions', () => {
+  it('lock then unlock returns lock state to unlocked', () => {
     const session = makeSession(
-      [Thread('T', [MonEnter('m'), MonExit('m')])],
+      [Thread('T', [Lock('m'), Unlock('m')])],
       [lockVar('m')]
     );
 
@@ -25,8 +25,8 @@ describe('monitor lock instructions', () => {
   it('second thread is reported as blocked while the first thread holds the lock', () => {
     const session = makeSession(
       [
-        Thread('A', [MonEnter('m'), Noop(), MonExit('m')]),
-        Thread('B', [MonEnter('m'), MonExit('m')]),
+        Thread('A', [Lock('m'), Noop(), Unlock('m')]),
+        Thread('B', [Lock('m'), Unlock('m')]),
       ],
       [lockVar('m')]
     );
@@ -34,7 +34,7 @@ describe('monitor lock instructions', () => {
     session.step(0);
     const state = session.getState();
     const blockedThread = state.threads[1];
-    const reason = MonEnter('m').isBlocking(blockedThread, state.memory);
+    const reason = Lock('m').isBlocking(blockedThread, state.memory);
 
     expect(typeof reason).toBe('string');
     expect(reason).toContain('Waiting for thread 1');
@@ -42,7 +42,7 @@ describe('monitor lock instructions', () => {
 
   it('unlocking from a non-owner thread produces a win outcome with explicit reason', () => {
     const session = makeSession(
-      [Thread('A', [MonExit('m')])],
+      [Thread('A', [Unlock('m')])],
       [lockVar('m')]
     );
 
@@ -56,8 +56,8 @@ describe('monitor lock instructions', () => {
   it('opposite lock ordering can produce a deadlock outcome', () => {
     const session = makeSession(
       [
-        Thread('A', [MonEnter('x'), MonEnter('y'), MonExit('y'), MonExit('x')]),
-        Thread('B', [MonEnter('y'), MonEnter('x'), MonExit('x'), MonExit('y')]),
+        Thread('A', [Lock('x'), Lock('y'), Unlock('y'), Unlock('x')]),
+        Thread('B', [Lock('y'), Lock('x'), Unlock('x'), Unlock('y')]),
       ],
       [lockVar('x'), lockVar('y')]
     );
@@ -69,5 +69,53 @@ describe('monitor lock instructions', () => {
       type: 'win',
       reason: 'Deadlock! All threads are permanently blocked.',
     });
+  });
+
+  it('if-try-lock acquires lock and enters body when the lock is free', () => {
+    const session = makeSession(
+      [Thread('A', [IfTryLock('m', 'acq'), Noop(), Unlock('m'), EndIf('acq')])],
+      [lockVar('m')]
+    );
+
+    session.step(0);
+    const state = session.getState();
+
+    expect(state.threads[0].pc[0]).toBe(1);
+    expect(state.memory.m.lastLockedByThread).toBe(0);
+    expect(state.memory.m.lockCount).toBe(1);
+  });
+
+  it('if-try-lock skips guarded block when lock is held by another thread', () => {
+    const session = makeSession(
+      [Thread('A', [IfTryLock('m', 'acq'), Noop(), EndIf('acq')])],
+      [lockVar('m')]
+    );
+
+    const raw = session.getRawState();
+    raw.memory.m.lastLockedByThread = 1;
+    raw.memory.m.lockCount = 1;
+
+    session.step(0);
+    expect(session.getState().threads[0].pc[0]).toBe(2);
+  });
+
+  it('if-long-try-lock jumps to else branch when try-lock fails', () => {
+    const session = makeSession(
+      [Thread('A', [
+        IfLongTryLock('m', 'path'),
+        Noop(),
+        Else('path'),
+        Noop(),
+        EndIfLong('path'),
+      ])],
+      [lockVar('m')]
+    );
+
+    const raw = session.getRawState();
+    raw.memory.m.lastLockedByThread = 1;
+    raw.memory.m.lockCount = 1;
+
+    session.step(0);
+    expect(session.getState().threads[0].pc[0]).toBe(3);
   });
 });

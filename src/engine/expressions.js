@@ -27,16 +27,3 @@ export const Neq = (left, right) => ({
   label: `${left.label} != ${right.label}`,
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) !== right.evaluate(threadState, memoryVars),
 });
-
-export const MonTryEnter = (monitorName) => ({
-  label: `tryLock(${monitorName})`,
-  evaluate: (threadState, memoryVars) => {
-    const m = memoryVars[monitorName];
-    if (m.lastLockedByThread !== null && m.lastLockedByThread !== threadState.id) {
-      return false;
-    }
-    m.lastLockedByThread = threadState.id;
-    m.lockCount = (m.lockCount > 0 ? m.lockCount : 0) + 1;
-    return true;
-  },
-});

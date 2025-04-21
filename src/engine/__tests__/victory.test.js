@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Noop, ProtectedRegion } from '../instructions.js';
-import { MonEnter, MonExit } from '../sync.js';
+import { Lock, Unlock } from '../sync.js';
 import { lockVar } from '../sharedVars.js';
 import { makeSession, Thread } from './testHarness.js';
 
@@ -29,8 +29,8 @@ describe('victory and loss outcomes', () => {
   it('reports deadlock when all active threads are blocked on locks', () => {
     const session = makeSession(
       [
-        Thread('A', [MonEnter('x'), MonEnter('y'), MonExit('y'), MonExit('x')]),
-        Thread('B', [MonEnter('y'), MonEnter('x'), MonExit('x'), MonExit('y')]),
+        Thread('A', [Lock('x'), Lock('y'), Unlock('y'), Unlock('x')]),
+        Thread('B', [Lock('y'), Lock('x'), Unlock('x'), Unlock('y')]),
       ],
       [lockVar('x'), lockVar('y')]
     );

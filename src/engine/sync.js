@@ -1,31 +1,42 @@
-import { advance } from './instructions.js';
+import { advance, findMatch, jumpTo } from './instructions.js';
 
-export const MonEnter = (monitorName) => ({
-  type: 'MonEnter',
-  label: `lock(${monitorName});`,
+const tryAcquireLock = (threadState, memoryVars, lockName) => {
+  const lock = memoryVars[lockName];
+  if (!lock) return false;
+
+  if (lock.lastLockedByThread !== null && lock.lastLockedByThread !== threadState.id) {
+    return false;
+  }
+
+  lock.lastLockedByThread = threadState.id;
+  lock.lockCount = (lock.lockCount > 0 ? lock.lockCount : 0) + 1;
+  return true;
+};
+
+export const Lock = (lockName) => ({
+  type: 'Lock',
+  label: `lock(${lockName});`,
   expandable: false,
   isBlocking: (threadState, memoryVars) => {
-    const m = memoryVars[monitorName];
+    const m = memoryVars[lockName];
     if (m.lastLockedByThread !== null && m.lastLockedByThread !== threadState.id) {
-      return `Waiting for thread ${m.lastLockedByThread + 1} to unlock ${monitorName}.`;
+      return `Waiting for thread ${m.lastLockedByThread + 1} to unlock ${lockName}.`;
     }
     return false;
   },
   exec: (threadState, memoryVars) => {
-    const m = memoryVars[monitorName];
-    m.lastLockedByThread = threadState.id;
-    m.lockCount = (m.lockCount > 0 ? m.lockCount : 0) + 1;
+    tryAcquireLock(threadState, memoryVars, lockName);
     advance(threadState);
   },
 });
 
-export const MonExit = (monitorName) => ({
-  type: 'MonExit',
-  label: `unlock(${monitorName});`,
+export const Unlock = (lockName) => ({
+  type: 'Unlock',
+  label: `unlock(${lockName});`,
   expandable: false,
   isBlocking: null,
   exec: (threadState, memoryVars, _prog, ctx) => {
-    const m = memoryVars[monitorName];
+    const m = memoryVars[lockName];
     if (m.lastLockedByThread !== threadState.id) {
       ctx.setOutcome(
         'win',
@@ -39,5 +50,37 @@ export const MonExit = (monitorName) => ({
       m.lastLockedByThread = null;
     }
     advance(threadState);
+  },
+});
+
+export const IfTryLock = (lockName, name) => ({
+  type: 'IfTryLock',
+  name,
+  label: `if (tryLock(${lockName})) {`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars, program) => {
+    if (tryAcquireLock(threadState, memoryVars, lockName)) {
+      advance(threadState);
+    } else {
+      const endIdx = findMatch(program, name, 'EndIf');
+      jumpTo(threadState, endIdx);
+    }
+  },
+});
+
+export const IfLongTryLock = (lockName, name) => ({
+  type: 'IfLongTryLock',
+  name,
+  label: `if (tryLock(${lockName})) {`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars, program) => {
+    if (tryAcquireLock(threadState, memoryVars, lockName)) {
+      advance(threadState);
+    } else {
+      const elseIdx = findMatch(program, name, 'Else');
+      jumpTo(threadState, elseIdx + 1);
+    }
   },
 });

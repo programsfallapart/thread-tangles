@@ -1,5 +1,5 @@
 export const autoIndent = (instructions) => {
-  const openers = new Set(['If', 'IfLong', 'Else', 'While', 'Loop']);
+  const openers = new Set(['If', 'IfLong', 'IfTryLock', 'IfLongTryLock', 'Else', 'While', 'Loop']);
   const closers = new Set(['EndIf', 'EndIfLong', 'Else', 'EndWhile', 'EndLoop']);
   let depth = 0;
   return instructions.map((instr) => {
