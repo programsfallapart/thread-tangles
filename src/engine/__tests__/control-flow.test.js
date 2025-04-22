@@ -22,7 +22,7 @@ import {
 import { Eq, Lit, V } from '../expressions.js';
 import { intVar } from '../sharedVars.js';
 import { autoIndent } from '../state.js';
-import { makeSession, Thread } from './testHarness.js';
+import { makeSession, Thread } from './helpers/engineTestKit.js';
 
 describe('instruction pointer helpers', () => {
   it.each([

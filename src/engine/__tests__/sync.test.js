@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../sync.js';
 import { Else, EndIf, EndIfLong, Noop } from '../instructions.js';
 import { lockVar } from '../sharedVars.js';
-import { makeSession, Thread } from './testHarness.js';
+import { makeSession, Thread } from './helpers/engineTestKit.js';
 
 describe('lock instructions', () => {
   it('lock then unlock returns lock state to unlocked', () => {

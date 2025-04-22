@@ -1,4 +1,4 @@
-import { createLevel, Thread } from '../state.js';
+import { createLevel, Thread } from '../../state.js';
 import {
   canRecordExpand,
   canRecordStep,
@@ -8,7 +8,7 @@ import {
   expandState,
   getPublicState,
   stepState,
-} from '../core.js';
+} from '../../core.js';
 
 export const makeLevelModel = (threads, variables = []) =>
   createLevelModel(createLevel({

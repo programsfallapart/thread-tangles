@@ -8,6 +8,7 @@ import {
   V,
 } from '../expressions.js';
 import { intVar, lockVar, displayVar } from '../sharedVars.js';
+import { deepFreeze } from './helpers/deepFreeze.js';
 
 describe('expression evaluation', () => {
   it('literal expression evaluates to its own value', () => {
@@ -57,6 +58,57 @@ describe('expression evaluation', () => {
     },
   ])('$name', ({ expr, expected }) => {
     expect(expr.evaluate()).toBe(expected);
+  });
+});
+
+describe('expression purity', () => {
+  it.each([
+    {
+      name: 'literal evaluation is read-only',
+      expr: Lit(42),
+      expected: 42,
+    },
+    {
+      name: 'variable evaluation is read-only',
+      expr: V('x'),
+      expected: 7,
+    },
+    {
+      name: 'addition evaluation is read-only',
+      expr: Add(V('x'), Lit(1)),
+      expected: 8,
+    },
+    {
+      name: 'subtraction evaluation is read-only',
+      expr: Sub(V('x'), Lit(2)),
+      expected: 5,
+    },
+    {
+      name: 'equality evaluation is read-only',
+      expr: Eq(V('x'), Lit(7)),
+      expected: true,
+    },
+    {
+      name: 'inequality evaluation is read-only',
+      expr: Neq(V('x'), Lit(8)),
+      expected: true,
+    },
+  ])('$name', ({ expr, expected }) => {
+    const threadState = { id: 0, pc: [0, 0] };
+    const memory = {
+      x: intVar('x', 7),
+      m: lockVar('m'),
+    };
+    const beforeThread = structuredClone(threadState);
+    const beforeMemory = structuredClone(memory);
+
+    deepFreeze(threadState);
+    deepFreeze(memory);
+
+    const actual = expr.evaluate(threadState, memory);
+    expect(actual).toBe(expected);
+    expect(threadState).toEqual(beforeThread);
+    expect(memory).toEqual(beforeMemory);
   });
 });
 

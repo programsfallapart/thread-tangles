@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Noop, ProtectedRegion } from '../instructions.js';
 import { Lock, Unlock } from '../sync.js';
 import { lockVar } from '../sharedVars.js';
-import { makeSession, Thread } from './testHarness.js';
+import { makeSession, Thread } from './helpers/engineTestKit.js';
 
 describe('victory and loss outcomes', () => {
   it('reports a win when two threads are simultaneously at a critical section', () => {
