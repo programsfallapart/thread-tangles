@@ -9,7 +9,6 @@ import {
   EndLoop,
   EndWhile,
   Failure,
-  findMatch,
   Flavor,
   If,
   IfLong,
@@ -59,10 +58,6 @@ describe('instruction pointer helpers', () => {
     expect(threadState.subStepCount).toBe(0);
   });
 
-  it('findMatch returns the matching block terminator index for a named block', () => {
-    const program = [If(Lit(true), 'gate'), Noop(), EndIf('gate')];
-    expect(findMatch(program, 'gate', 'EndIf')).toBe(2);
-  });
 });
 
 describe('basic instruction execution', () => {

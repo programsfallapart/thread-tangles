@@ -1,4 +1,5 @@
 import { advance } from './instructions.js';
+import { compileLevelPrograms } from './compile.js';
 
 const clonePlain = (value) => {
   if (typeof structuredClone === 'function') return structuredClone(value);
@@ -38,10 +39,11 @@ const initMemoryVars = (variables) =>
     variables.map((v) => [v.name, cloneVar(v)])
   );
 
-export const createLevelModel = (level) => ({
-  level,
-  programs: level.threads.map((t) => t.instructions),
-});
+export const createLevelModel = (level) => {
+  const programs = level.threads.map((t) => t.instructions);
+  const { compiledPrograms, variablesByName } = compileLevelPrograms(level, programs);
+  return { level, programs, compiledPrograms, variablesByName };
+};
 
 export const createInitialState = (levelModel) => ({
   threads: levelModel.level.threads.map((t, i) => initThreadState(t, i)),
@@ -50,6 +52,7 @@ export const createInitialState = (levelModel) => ({
 });
 
 const getThreadProgram = (levelModel, tid) => levelModel.programs[tid] || [];
+const getThreadCompiledProgram = (levelModel, tid) => levelModel.compiledPrograms[tid] || null;
 
 export const getThreadSubSteps = (levelModel, state, tid) => {
   const threadState = state.threads[tid];
@@ -108,6 +111,7 @@ export const stepState = (levelModel, prevState, tid) => {
   const nextState = cloneState(prevState);
   const threadState = nextState.threads[tid];
   const program = getThreadProgram(levelModel, tid);
+  const compiledProgram = getThreadCompiledProgram(levelModel, tid);
   const ctx = makeCtx(nextState);
 
   if (prevThreadState.expanded) {
@@ -126,7 +130,7 @@ export const stepState = (levelModel, prevState, tid) => {
   if (!instr) return prevState;
   if (instr.isBlocking && instr.isBlocking(threadState, nextState.memory)) return prevState;
 
-  instr.exec(threadState, nextState.memory, program, ctx);
+  instr.exec(threadState, nextState.memory, program, ctx, compiledProgram);
   return nextState;
 };
 

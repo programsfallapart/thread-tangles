@@ -17,8 +17,15 @@ export const jumpTo = (threadState, line) => {
   threadState.subStepCount = 0;
 };
 
-export const findMatch = (program, name, type) =>
-  program.findIndex((instr) => instr.type === type && instr.name === name);
+const getJumpTarget = (compiledProgram, jumpKind, index, instructionType, name) => {
+  const target = compiledProgram?.[jumpKind]?.[index];
+  if (!Number.isInteger(target)) {
+    throw new Error(
+      `[runtime:${instructionType}:${name ?? '?'}:${index}] Missing compiled jump target for "${jumpKind}".`
+    );
+  }
+  return target;
+};
 
 export const Noop = () => ({
   type: 'Noop',
@@ -57,15 +64,16 @@ export const Failure = (label, reason) => ({
 export const If = (expression, name) => ({
   type: 'If',
   name,
+  expression,
   label: `if (${expression.label}) {`,
   expandable: false,
   isBlocking: null,
-  exec: (threadState, memoryVars, program) => {
+  exec: (threadState, memoryVars, _program, _ctx, compiledProgram) => {
     if (expression.evaluate(threadState, memoryVars)) {
       advance(threadState);
     } else {
-      const endIdx = findMatch(program, name, 'EndIf');
-      jumpTo(threadState, endIdx);
+      const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'If', name);
+      jumpTo(threadState, jumpTarget);
     }
   },
 });
@@ -82,15 +90,16 @@ export const EndIf = (name) => ({
 export const IfLong = (expression, name) => ({
   type: 'IfLong',
   name,
+  expression,
   label: `if (${expression.label}) {`,
   expandable: false,
   isBlocking: null,
-  exec: (threadState, memoryVars, program) => {
+  exec: (threadState, memoryVars, _program, _ctx, compiledProgram) => {
     if (expression.evaluate(threadState, memoryVars)) {
       advance(threadState);
     } else {
-      const elseIdx = findMatch(program, name, 'Else');
-      jumpTo(threadState, elseIdx + 1);
+      const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'IfLong', name);
+      jumpTo(threadState, jumpTarget);
     }
   },
 });
@@ -101,9 +110,9 @@ export const Else = (name) => ({
   label: '} else {',
   expandable: false,
   isBlocking: null,
-  exec: (threadState, _memoryVars, program) => {
-    const endIdx = findMatch(program, name, 'EndIfLong');
-    jumpTo(threadState, endIdx);
+  exec: (threadState, _memoryVars, _program, _ctx, compiledProgram) => {
+    const jumpTarget = getJumpTarget(compiledProgram, 'skipElse', threadState.pc[0], 'Else', name);
+    jumpTo(threadState, jumpTarget);
   },
 });
 
@@ -119,15 +128,16 @@ export const EndIfLong = (name) => ({
 export const While = (expression, name) => ({
   type: 'While',
   name,
+  expression,
   label: `while (${expression.label}) {`,
   expandable: false,
   isBlocking: null,
-  exec: (threadState, memoryVars, program) => {
+  exec: (threadState, memoryVars, _program, _ctx, compiledProgram) => {
     if (expression.evaluate(threadState, memoryVars)) {
       advance(threadState);
     } else {
-      const endIdx = findMatch(program, name, 'EndWhile');
-      jumpTo(threadState, endIdx + 1);
+      const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'While', name);
+      jumpTo(threadState, jumpTarget);
     }
   },
 });
@@ -138,9 +148,9 @@ export const EndWhile = (name) => ({
   label: '}',
   expandable: false,
   isBlocking: null,
-  exec: (threadState, _memoryVars, program) => {
-    const whileIdx = findMatch(program, name, 'While');
-    jumpTo(threadState, whileIdx);
+  exec: (threadState, _memoryVars, _program, _ctx, compiledProgram) => {
+    const jumpTarget = getJumpTarget(compiledProgram, 'backJump', threadState.pc[0], 'EndWhile', name);
+    jumpTo(threadState, jumpTarget);
   },
 });
 
@@ -159,14 +169,16 @@ export const EndLoop = (name) => ({
   label: '}',
   expandable: false,
   isBlocking: null,
-  exec: (threadState, _memoryVars, program) => {
-    const loopIdx = findMatch(program, name, 'Loop');
-    jumpTo(threadState, loopIdx);
+  exec: (threadState, _memoryVars, _program, _ctx, compiledProgram) => {
+    const jumpTarget = getJumpTarget(compiledProgram, 'backJump', threadState.pc[0], 'EndLoop', name);
+    jumpTo(threadState, jumpTarget);
   },
 });
 
 export const Assign = (varName, expression) => ({
   type: 'Assign',
+  varName,
+  expression,
   label: `${varName} = ${expression.label};`,
   expandable: true,
   isBlocking: null,
@@ -196,6 +208,7 @@ export const Assign = (varName, expression) => ({
 
 export const Inc = (varName) => ({
   type: 'Inc',
+  varName,
   label: `${varName}++;`,
   expandable: true,
   isBlocking: null,
@@ -225,6 +238,7 @@ export const Inc = (varName) => ({
 
 export const AtomicInc = (varName) => ({
   type: 'AtomicInc',
+  varName,
   label: `Interlocked.Increment(ref ${varName});`,
   expandable: false,
   isBlocking: null,

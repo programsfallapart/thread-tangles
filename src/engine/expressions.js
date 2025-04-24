@@ -1,29 +1,49 @@
 export const Lit = (value) => ({
+  exprType: 'literal',
+  value,
   label: String(value),
   evaluate: () => value,
 });
 
 export const V = (name) => ({
+  exprType: 'variable',
+  name,
   label: name,
   evaluate: (_threadState, memoryVars) => memoryVars[name].value,
 });
 
 export const Add = (left, right) => ({
+  exprType: 'binary',
+  op: 'add',
+  left,
+  right,
   label: `${left.label} + ${right.label}`,
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) + right.evaluate(threadState, memoryVars),
 });
 
 export const Sub = (left, right) => ({
+  exprType: 'binary',
+  op: 'sub',
+  left,
+  right,
   label: `${left.label} - ${right.label}`,
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) - right.evaluate(threadState, memoryVars),
 });
 
 export const Eq = (left, right) => ({
+  exprType: 'binary',
+  op: 'eq',
+  left,
+  right,
   label: `${left.label} == ${right.label}`,
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) === right.evaluate(threadState, memoryVars),
 });
 
 export const Neq = (left, right) => ({
+  exprType: 'binary',
+  op: 'neq',
+  left,
+  right,
   label: `${left.label} != ${right.label}`,
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) !== right.evaluate(threadState, memoryVars),
 });

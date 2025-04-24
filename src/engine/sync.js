@@ -1,4 +1,14 @@
-import { advance, findMatch, jumpTo } from './instructions.js';
+import { advance, jumpTo } from './instructions.js';
+
+const getJumpTarget = (compiledProgram, jumpKind, index, instructionType, name) => {
+  const target = compiledProgram?.[jumpKind]?.[index];
+  if (!Number.isInteger(target)) {
+    throw new Error(
+      `[runtime:${instructionType}:${name ?? '?'}:${index}] Missing compiled jump target for "${jumpKind}".`
+    );
+  }
+  return target;
+};
 
 const tryAcquireLock = (threadState, memoryVars, lockName) => {
   const lock = memoryVars[lockName];
@@ -15,6 +25,7 @@ const tryAcquireLock = (threadState, memoryVars, lockName) => {
 
 export const Lock = (lockName) => ({
   type: 'Lock',
+  lockName,
   label: `lock(${lockName});`,
   expandable: false,
   isBlocking: (threadState, memoryVars) => {
@@ -32,6 +43,7 @@ export const Lock = (lockName) => ({
 
 export const Unlock = (lockName) => ({
   type: 'Unlock',
+  lockName,
   label: `unlock(${lockName});`,
   expandable: false,
   isBlocking: null,
@@ -56,15 +68,16 @@ export const Unlock = (lockName) => ({
 export const IfTryLock = (lockName, name) => ({
   type: 'IfTryLock',
   name,
+  lockName,
   label: `if (tryLock(${lockName})) {`,
   expandable: false,
   isBlocking: null,
-  exec: (threadState, memoryVars, program) => {
+  exec: (threadState, memoryVars, _program, _ctx, compiledProgram) => {
     if (tryAcquireLock(threadState, memoryVars, lockName)) {
       advance(threadState);
     } else {
-      const endIdx = findMatch(program, name, 'EndIf');
-      jumpTo(threadState, endIdx);
+      const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'IfTryLock', name);
+      jumpTo(threadState, jumpTarget);
     }
   },
 });
@@ -72,15 +85,16 @@ export const IfTryLock = (lockName, name) => ({
 export const IfLongTryLock = (lockName, name) => ({
   type: 'IfLongTryLock',
   name,
+  lockName,
   label: `if (tryLock(${lockName})) {`,
   expandable: false,
   isBlocking: null,
-  exec: (threadState, memoryVars, program) => {
+  exec: (threadState, memoryVars, _program, _ctx, compiledProgram) => {
     if (tryAcquireLock(threadState, memoryVars, lockName)) {
       advance(threadState);
     } else {
-      const elseIdx = findMatch(program, name, 'Else');
-      jumpTo(threadState, elseIdx + 1);
+      const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'IfLongTryLock', name);
+      jumpTo(threadState, jumpTarget);
     }
   },
 });
