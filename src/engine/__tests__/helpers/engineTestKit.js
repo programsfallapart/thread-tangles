@@ -1,14 +1,14 @@
 import { createLevel, Thread } from '../../state.js';
 import {
-  canRecordExpand,
-  canRecordStep,
-  checkVictoryState,
-  createInitialState,
   createLevelModel,
-  expandState,
   getPublicState,
-  stepState,
+  checkVictoryState,
 } from '../../core.js';
+import {
+  createEmptyEngineSession,
+  EngineActionType,
+  reduceEngineSession,
+} from '../../actions.js';
 
 export const makeLevelModel = (threads, variables = []) =>
   createLevelModel(createLevel({
@@ -22,31 +22,40 @@ export const makeLevelModel = (threads, variables = []) =>
 
 export const makeSession = (threads, variables = []) => {
   const levelModel = makeLevelModel(threads, variables);
-  const freshState = () => createInitialState(levelModel);
-  let present = freshState();
-  const history = [];
+  let session = reduceEngineSession(
+    createEmptyEngineSession(),
+    { type: EngineActionType.LOAD_LEVEL, levelModel }
+  );
 
   return {
-    getRawState: () => present,
-    getState: () => getPublicState(levelModel, present),
-    checkVictory: () => checkVictoryState(levelModel, present),
+    getRawState: () => session.present,
+    getState: () => getPublicState(levelModel, session.present),
+    checkVictory: () => checkVictoryState(levelModel, session.present),
     step: (tid) => {
-      if (!canRecordStep(levelModel, present, tid)) return;
-      history.push(present);
-      present = stepState(levelModel, present, tid);
+      session = reduceEngineSession(session, {
+        type: EngineActionType.STEP,
+        tid,
+        levelModel,
+      });
     },
     expand: (tid) => {
-      if (!canRecordExpand(levelModel, present, tid)) return;
-      history.push(present);
-      present = expandState(levelModel, present, tid);
+      session = reduceEngineSession(session, {
+        type: EngineActionType.EXPAND,
+        tid,
+        levelModel,
+      });
     },
     undo: () => {
-      if (history.length === 0) return;
-      present = history.pop();
+      session = reduceEngineSession(session, {
+        type: EngineActionType.UNDO,
+        levelModel,
+      });
     },
     reset: () => {
-      history.length = 0;
-      present = freshState();
+      session = reduceEngineSession(session, {
+        type: EngineActionType.RESET,
+        levelModel,
+      });
     },
   };
 };

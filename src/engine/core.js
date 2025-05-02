@@ -95,6 +95,12 @@ export const canRecordStep = (levelModel, state, tid) => {
   return threadState.pc[0] < program.length;
 };
 
+const canRecordStepInstruction = (levelModel, state, tid) =>
+  canRecordStep(levelModel, state, tid) && !state.threads[tid].expanded;
+
+const canRecordStepSubStep = (levelModel, state, tid) =>
+  canRecordStep(levelModel, state, tid) && state.threads[tid].expanded;
+
 export const canRecordExpand = (levelModel, state, tid) => {
   if (state.outcome) return false;
   const threadState = state.threads[tid];
@@ -107,30 +113,43 @@ export const canRecordExpand = (levelModel, state, tid) => {
 export const stepState = (levelModel, prevState, tid) => {
   if (!canRecordStep(levelModel, prevState, tid)) return prevState;
 
-  const prevThreadState = prevState.threads[tid];
+  return prevState.threads[tid].expanded
+    ? stepSubStepState(levelModel, prevState, tid)
+    : stepInstructionState(levelModel, prevState, tid);
+};
+
+export const stepInstructionState = (levelModel, prevState, tid) => {
+  if (!canRecordStepInstruction(levelModel, prevState, tid)) return prevState;
+
   const nextState = cloneState(prevState);
   const threadState = nextState.threads[tid];
   const program = getThreadProgram(levelModel, tid);
   const compiledProgram = getThreadCompiledProgram(levelModel, tid);
   const ctx = makeCtx(nextState);
-
-  if (prevThreadState.expanded) {
-    const subSteps = getThreadSubSteps(levelModel, nextState, tid);
-    if (!subSteps) return prevState;
-
-    const sub = subSteps[threadState.pc[1]];
-    if (!sub) return prevState;
-    if (sub.isBlocking && sub.isBlocking(threadState, nextState.memory)) return prevState;
-
-    sub.exec(threadState, nextState.memory, ctx);
-    return nextState;
-  }
-
   const instr = program[threadState.pc[0]];
+
   if (!instr) return prevState;
   if (instr.isBlocking && instr.isBlocking(threadState, nextState.memory)) return prevState;
 
   instr.exec(threadState, nextState.memory, program, ctx, compiledProgram);
+  return nextState;
+};
+
+export const stepSubStepState = (levelModel, prevState, tid) => {
+  if (!canRecordStepSubStep(levelModel, prevState, tid)) return prevState;
+
+  const nextState = cloneState(prevState);
+  const threadState = nextState.threads[tid];
+  const ctx = makeCtx(nextState);
+  const subSteps = getThreadSubSteps(levelModel, nextState, tid);
+
+  if (!subSteps) return prevState;
+
+  const sub = subSteps[threadState.pc[1]];
+  if (!sub) return prevState;
+  if (sub.isBlocking && sub.isBlocking(threadState, nextState.memory)) return prevState;
+
+  sub.exec(threadState, nextState.memory, ctx);
   return nextState;
 };
 

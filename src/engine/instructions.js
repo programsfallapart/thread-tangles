@@ -1,3 +1,5 @@
+import { getJumpTarget } from './controlFlow.js';
+
 export const advance = (threadState) => {
   if (threadState.expanded) {
     threadState.pc[1]++;
@@ -15,16 +17,6 @@ export const jumpTo = (threadState, line) => {
   threadState.pc = [line, 0];
   threadState.expanded = false;
   threadState.subStepCount = 0;
-};
-
-const getJumpTarget = (compiledProgram, jumpKind, index, instructionType, name) => {
-  const target = compiledProgram?.[jumpKind]?.[index];
-  if (!Number.isInteger(target)) {
-    throw new Error(
-      `[runtime:${instructionType}:${name ?? '?'}:${index}] Missing compiled jump target for "${jumpKind}".`
-    );
-  }
-  return target;
 };
 
 export const Noop = () => ({
