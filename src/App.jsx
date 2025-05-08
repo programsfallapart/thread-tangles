@@ -5,6 +5,10 @@ import {
   getPublicState,
 } from './engine/core.js';
 import {
+  selectThreadActionAvailability,
+  selectThreadStatus,
+} from './engine/selectors.js';
+import {
   createEmptyEngineSession,
   EngineActionType,
   reduceEngineSession,
@@ -78,11 +82,22 @@ function useImmediateEngine(level) {
   const state = levelModel && session.present
     ? getPublicState(levelModel, session.present)
     : null;
+  const threadMetaById = levelModel && session.present
+    ? Object.fromEntries(
+      session.present.threads.map((threadState) => [
+        threadState.id,
+        {
+          actions: selectThreadActionAvailability(levelModel, session.present, threadState.id),
+          status: selectThreadStatus(levelModel, session.present, threadState.id),
+        },
+      ])
+    )
+    : null;
   const victory = levelModel && session.present
     ? checkVictoryState(levelModel, session.present)
     : null;
 
-  return { state, victory, step, expand, undo, reset };
+  return { state, threadMetaById, victory, step, expand, undo, reset };
 }
 
 export default function App() {
@@ -97,7 +112,15 @@ export default function App() {
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-  const { state, victory, step, expand, undo, reset } = useImmediateEngine(level);
+  const {
+    state,
+    threadMetaById,
+    victory,
+    step,
+    expand,
+    undo,
+    reset,
+  } = useImmediateEngine(level);
 
   const handleSelect = useCallback((lvl) => {
     setLevelInUrl(lvl.id);
@@ -152,7 +175,7 @@ export default function App() {
                 <ThreadPanel
                   key={ts.id}
                   thread={ts}
-                  memory={state.memory}
+                  threadMeta={threadMetaById[ts.id]}
                   onStep={step}
                   onExpand={expand}
                   victory={victory}

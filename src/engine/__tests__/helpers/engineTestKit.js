@@ -28,6 +28,7 @@ export const makeSession = (threads, variables = []) => {
   );
 
   return {
+    levelModel,
     getRawState: () => session.present,
     getState: () => getPublicState(levelModel, session.present),
     checkVictory: () => checkVictoryState(levelModel, session.present),

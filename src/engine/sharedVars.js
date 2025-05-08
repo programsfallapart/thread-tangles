@@ -16,7 +16,6 @@ export const lockVar = (name) => ({
   value: null,
   lastLockedByThread: null,
   lockCount: 0,
-  waiting: [],
 });
 
 export const displayVar = (v) => {

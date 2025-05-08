@@ -1,4 +1,3 @@
-import { advance } from './instructions.js';
 import { compileLevelPrograms } from './compile.js';
 
 const clonePlain = (value) => {
@@ -31,7 +30,6 @@ const initThreadState = (thread, index) => ({
   expanded: false,
   subStepCount: 0,
   temp: null,
-  asleep: false,
 });
 
 const initMemoryVars = (variables) =>
@@ -78,12 +76,6 @@ export const getPublicState = (levelModel, state) => ({
 const makeCtx = (state) => ({
   setOutcome: (type, reason) => {
     if (!state.outcome) state.outcome = { type, reason };
-  },
-  pulseThread: (tid) => {
-    if (state.threads[tid]) state.threads[tid].asleep = false;
-  },
-  advanceThread: (tid) => {
-    if (state.threads[tid]) advance(state.threads[tid]);
   },
 });
 

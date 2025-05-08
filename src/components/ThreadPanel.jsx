@@ -1,24 +1,22 @@
-export function ThreadPanel({ thread, memory, onStep, onExpand, victory }) {
-  const { id, name, pc, expanded, subSteps, program, done, asleep } = thread;
+export function ThreadPanel({ thread, threadMeta, onStep, onExpand, victory }) {
+  if (!threadMeta) {
+    throw new Error('ThreadPanel requires threadMeta from engine selectors.');
+  }
 
-  const blocked = !done && (() => {
-    if (expanded && subSteps) {
-      const sub = subSteps[pc[1]];
-      return Boolean(sub?.isBlocking?.(thread, memory));
-    }
-    const instr = program?.[pc[0]];
-    return Boolean(instr?.isBlocking?.(thread, memory));
-  })();
+  const { id, name, pc, expanded, subSteps, program } = thread;
 
-  const statusLabel = done ? 'done' : asleep ? 'sleeping' : blocked ? 'blocked' : 'ready';
+  const done = threadMeta.status.done;
+  const blocked = threadMeta.status.blocked;
+  const statusLabel = threadMeta.status.statusLabel;
 
-  const canExpand = !done && !expanded && !victory && Boolean(program?.[pc[0]]?.expandable);
+  const canStep = Boolean(!victory && threadMeta.actions.canStep);
+  const canExpand = Boolean(!victory && threadMeta.actions.canExpand);
 
   return (
     <div className={`thread-panel${!done && !blocked ? ' active' : ''}`}>
       <div className="thread-header">
         <span className="thread-name">{name}</span>
-        <span className={`thread-status${blocked || asleep ? ' blocked' : done ? ' done' : ''}`}>
+        <span className={`thread-status${blocked ? ' blocked' : done ? ' done' : ''}`}>
           {statusLabel}
         </span>
       </div>
@@ -54,7 +52,7 @@ export function ThreadPanel({ thread, memory, onStep, onExpand, victory }) {
             <ul className="sub-instruction-list">
               {subSteps.map((sub, si) => {
                 const isCurrent = si === pc[1];
-                const isSubBlocked = isCurrent && Boolean(sub?.isBlocking?.(thread, memory));
+                const isSubBlocked = isCurrent && blocked;
                 return (
                   <li
                     key={si}
@@ -73,7 +71,7 @@ export function ThreadPanel({ thread, memory, onStep, onExpand, victory }) {
         )}
       </ul>
 
-      {!done && !victory && (
+      {canStep && (
         <div className="btn-row" style={{ padding: '8px 12px', borderTop: '1px solid var(--grey-dim)' }}>
           <button className="btn-step" onClick={() => onStep(id)}>
             Step
