@@ -1,8 +1,12 @@
 import { compileLevelPrograms } from './compile.js';
 
 const clonePlain = (value) => {
-  if (typeof structuredClone === 'function') return structuredClone(value);
-  return JSON.parse(JSON.stringify(value));
+  if (typeof structuredClone !== 'function') {
+    throw new Error(
+      'Engine requires global structuredClone for state cloning.'
+    );
+  }
+  return structuredClone(value);
 };
 
 const cloneVar = (v) => clonePlain(v);
