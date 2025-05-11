@@ -1,11 +1,10 @@
-import { createLevel, Thread, autoIndent } from '../engine/state.js';
-import { lockVar, intVar, boolVar } from '../engine/sharedVars.js';
+import { createLevel, Thread, autoIndent, lockVar, intVar, boolVar } from '../engine/definitions.js';
 import { V, Lit, Neq, Add } from '../engine/expressions.js';
 import {
   Loop, EndLoop, ProtectedRegion, If, EndIf,
   Else, EndIfLong, Failure, Assign,
 } from '../engine/instructions.js';
-import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../engine/sync.js';
+import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../engine/instructions.js';
 
 export const L1 = createLevel({
   id: '3.1',

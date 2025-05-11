@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Assign } from '../instructions.js';
 import { Lit } from '../expressions.js';
-import { intVar, lockVar } from '../sharedVars.js';
-import { Lock } from '../sync.js';
+import { intVar, lockVar } from '../definitions.js';
+import { Lock } from '../instructions.js';
 import { makeSession, Thread } from './helpers/engineTestKit.js';
 import {
   selectThreadActionAvailability,
   selectThreadStatus,
-} from '../selectors.js';
+} from '../runtime.js';
 
 describe('engine selectors', () => {
   it('does not retain legacy scheduler fields in runtime state', () => {

@@ -1,9 +1,9 @@
-import { createLevel, Thread } from '../../state.js';
+import { createLevel, Thread } from '../../definitions.js';
 import {
+  checkVictoryState,
   createLevelModel,
   getPublicState,
-  checkVictoryState,
-} from '../../core.js';
+} from '../../runtime.js';
 import {
   createEmptyEngineSession,
   EngineActionType,

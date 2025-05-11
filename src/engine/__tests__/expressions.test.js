@@ -7,7 +7,7 @@ import {
   Sub,
   V,
 } from '../expressions.js';
-import { intVar, lockVar, displayVar } from '../sharedVars.js';
+import { intVar, lockVar, displayVar } from '../definitions.js';
 import { deepFreeze } from './helpers/deepFreeze.js';
 
 describe('expression evaluation', () => {

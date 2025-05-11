@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createLevel, Thread } from './helpers/engineTestKit.js';
-import { createLevelModel } from '../core.js';
+import { createLevelModel } from '../runtime.js';
 import { Lit, V } from '../expressions.js';
-import { boolVar, intVar, lockVar } from '../sharedVars.js';
+import { boolVar, intVar, lockVar } from '../definitions.js';
 import {
   Assign,
   Else,
@@ -16,7 +16,7 @@ import {
   Noop,
   While,
 } from '../instructions.js';
-import { Lock } from '../sync.js';
+import { Lock } from '../instructions.js';
 
 const makeLevel = (threads, variables = []) =>
   createLevel({

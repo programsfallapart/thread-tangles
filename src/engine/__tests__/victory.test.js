@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Noop, ProtectedRegion } from '../instructions.js';
-import { Lock, Unlock } from '../sync.js';
-import { lockVar } from '../sharedVars.js';
+import { Lock, Unlock } from '../instructions.js';
+import { lockVar } from '../definitions.js';
+import { selectThreadStatus } from '../runtime.js';
 import { makeSession, Thread } from './helpers/engineTestKit.js';
 
 describe('victory and loss outcomes', () => {
@@ -37,6 +38,17 @@ describe('victory and loss outcomes', () => {
 
     session.step(0);
     session.step(1);
+
+    const raw = session.getRawState();
+    const activeThreadIds = raw.threads
+      .filter((threadState, i) => threadState.pc[0] < session.levelModel.programs[i].length)
+      .map((threadState) => threadState.id);
+    const statuses = activeThreadIds.map((tid) =>
+      selectThreadStatus(session.levelModel, raw, tid)
+    );
+
+    expect(statuses).toHaveLength(2);
+    expect(statuses.every((status) => status.blocked)).toBe(true);
 
     expect(session.checkVictory()).toEqual({
       type: 'win',

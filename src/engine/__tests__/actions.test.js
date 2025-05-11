@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Assign } from '../instructions.js';
 import { Lit } from '../expressions.js';
-import { intVar } from '../sharedVars.js';
-import { getPublicState, createLevelModel } from '../core.js';
+import { intVar } from '../definitions.js';
+import { createLevelModel, getPublicState } from '../runtime.js';
 import {
   createEmptyEngineSession,
   EngineActionType,

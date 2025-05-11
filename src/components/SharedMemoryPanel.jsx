@@ -1,4 +1,4 @@
-import { displayVar } from '../engine/sharedVars.js';
+import { displayVar } from '../engine/definitions.js';
 
 export function SharedMemoryPanel({ memory }) {
   const entries = Object.values(memory);

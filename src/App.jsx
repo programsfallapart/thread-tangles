@@ -3,11 +3,9 @@ import {
   checkVictoryState,
   createLevelModel,
   getPublicState,
-} from './engine/core.js';
-import {
   selectThreadActionAvailability,
   selectThreadStatus,
-} from './engine/selectors.js';
+} from './engine/runtime.js';
 import {
   createEmptyEngineSession,
   EngineActionType,

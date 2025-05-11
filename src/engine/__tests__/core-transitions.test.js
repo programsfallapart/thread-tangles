@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Assign, Noop, ProtectedRegion } from '../instructions.js';
 import { Lit } from '../expressions.js';
-import { intVar } from '../sharedVars.js';
+import { intVar } from '../definitions.js';
 import {
   canRecordExpand,
   canRecordStep,
@@ -10,7 +10,7 @@ import {
   createLevelModel,
   expandState,
   stepState,
-} from '../core.js';
+} from '../runtime.js';
 import { createLevel, Thread, makeSession } from './helpers/engineTestKit.js';
 import { deepFreeze } from './helpers/deepFreeze.js';
 

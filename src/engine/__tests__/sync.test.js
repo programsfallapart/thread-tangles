@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../sync.js';
+import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../instructions.js';
 import { Else, EndIf, EndIfLong, Noop } from '../instructions.js';
-import { lockVar } from '../sharedVars.js';
+import { lockVar } from '../definitions.js';
 import { makeSession, Thread } from './helpers/engineTestKit.js';
 
 describe('lock instructions', () => {

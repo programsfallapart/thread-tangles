@@ -19,8 +19,7 @@ import {
   While,
 } from '../instructions.js';
 import { Eq, Lit, V } from '../expressions.js';
-import { intVar } from '../sharedVars.js';
-import { autoIndent } from '../state.js';
+import { intVar, autoIndent } from '../definitions.js';
 import { makeSession, Thread } from './helpers/engineTestKit.js';
 
 describe('instruction pointer helpers', () => {

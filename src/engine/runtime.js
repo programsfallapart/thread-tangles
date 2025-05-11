@@ -1,5 +1,11 @@
 import { compileLevelPrograms } from './compile.js';
 
+export const createLevelModel = (level) => {
+  const programs = level.threads.map((t) => t.instructions);
+  const { compiledPrograms, variablesByName } = compileLevelPrograms(level, programs);
+  return { level, programs, compiledPrograms, variablesByName };
+};
+
 const clonePlain = (value) => {
   if (typeof structuredClone !== 'function') {
     throw new Error(
@@ -41,11 +47,8 @@ const initMemoryVars = (variables) =>
     variables.map((v) => [v.name, cloneVar(v)])
   );
 
-export const createLevelModel = (level) => {
-  const programs = level.threads.map((t) => t.instructions);
-  const { compiledPrograms, variablesByName } = compileLevelPrograms(level, programs);
-  return { level, programs, compiledPrograms, variablesByName };
-};
+const getThreadProgram = (levelModel, tid) => levelModel.programs[tid] || [];
+const getThreadCompiledProgram = (levelModel, tid) => levelModel.compiledPrograms[tid] || null;
 
 export const createInitialState = (levelModel) => ({
   threads: levelModel.level.threads.map((t, i) => initThreadState(t, i)),
@@ -53,10 +56,7 @@ export const createInitialState = (levelModel) => ({
   outcome: null,
 });
 
-const getThreadProgram = (levelModel, tid) => levelModel.programs[tid] || [];
-const getThreadCompiledProgram = (levelModel, tid) => levelModel.compiledPrograms[tid] || null;
-
-export const getThreadSubSteps = (levelModel, state, tid) => {
+const getThreadSubSteps = (levelModel, state, tid) => {
   const threadState = state.threads[tid];
   if (!threadState?.expanded) return null;
 
@@ -166,17 +166,73 @@ export const expandState = (levelModel, prevState, tid) => {
   return nextState;
 };
 
-const isThreadBlocked = (levelModel, state, threadState, tid) => {
-  if (threadState.pc[0] >= levelModel.programs[tid].length) return false;
+const isThreadDone = (levelModel, threadState, tid) =>
+  threadState.pc[0] >= levelModel.programs[tid].length;
+
+const getThreadBlockingReason = (levelModel, state, threadState, tid) => {
+  if (isThreadDone(levelModel, threadState, tid)) return false;
 
   if (threadState.expanded) {
     const subSteps = getThreadSubSteps(levelModel, state, tid);
     const sub = subSteps?.[threadState.pc[1]];
-    return Boolean(sub?.isBlocking?.(threadState, state.memory));
+    return sub?.isBlocking?.(threadState, state.memory) || false;
   }
 
   const instr = levelModel.programs[tid][threadState.pc[0]];
-  return Boolean(instr?.isBlocking?.(threadState, state.memory));
+  return instr?.isBlocking?.(threadState, state.memory) || false;
+};
+
+const isThreadBlocked = (levelModel, state, threadState, tid) =>
+  Boolean(getThreadBlockingReason(levelModel, state, threadState, tid));
+
+export const selectThreadActionAvailability = (levelModel, state, tid) => {
+  const threadState = state.threads[tid];
+  if (!threadState || !levelModel.programs[tid]) {
+    return {
+      canStep: false,
+      canStepInstruction: false,
+      canStepSubStep: false,
+      canExpand: false,
+    };
+  }
+
+  const canStep = canRecordStep(levelModel, state, tid);
+  return {
+    canStep,
+    canStepInstruction: canStep && !threadState.expanded,
+    canStepSubStep: canStep && threadState.expanded,
+    canExpand: canRecordExpand(levelModel, state, tid),
+  };
+};
+
+export const selectThreadStatus = (levelModel, state, tid) => {
+  const threadState = state.threads[tid];
+  if (!threadState || !levelModel.programs[tid]) {
+    return {
+      done: true,
+      blocked: false,
+      blockingReason: false,
+      statusLabel: 'done',
+    };
+  }
+
+  const done = isThreadDone(levelModel, threadState, tid);
+  const blockingReason = done
+    ? false
+    : getThreadBlockingReason(levelModel, state, threadState, tid);
+  const blocked = Boolean(blockingReason);
+  const statusLabel = done
+    ? 'done'
+    : blocked
+      ? 'blocked'
+      : 'ready';
+
+  return {
+    done,
+    blocked,
+    blockingReason,
+    statusLabel,
+  };
 };
 
 export const checkVictoryState = (levelModel, state) => {

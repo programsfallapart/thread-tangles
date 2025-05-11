@@ -4,7 +4,7 @@ import {
   stepInstructionState,
   stepState,
   stepSubStepState,
-} from './core.js';
+} from './runtime.js';
 
 export const EngineActionType = Object.freeze({
   LOAD_LEVEL: 'LOAD_LEVEL',
