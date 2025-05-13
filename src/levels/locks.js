@@ -2,9 +2,8 @@ import { createLevel, Thread, autoIndent, lockVar, intVar, boolVar } from '../en
 import { V, Lit, Neq, Add } from '../engine/expressions.js';
 import {
   Loop, EndLoop, ProtectedRegion, If, EndIf,
-  Else, EndIfLong, Failure, Assign,
+  Else, Failure, Assign, IfTryLock, Lock, Unlock,
 } from '../engine/instructions.js';
-import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../engine/instructions.js';
 
 export const L1 = createLevel({
   id: '3.1',
@@ -116,7 +115,7 @@ Your mission: force Thread 1 into the else branch and cause the deadlock.`,
   threads: [
     Thread('Thread 1', autoIndent([
       Loop('run'),
-      IfLongTryLock('lockA', 'path'),
+      IfTryLock('lockA', 'path'),
       Lock('lockB'),
       ProtectedRegion(),
       Unlock('lockB'),
@@ -127,7 +126,7 @@ Your mission: force Thread 1 into the else branch and cause the deadlock.`,
       ProtectedRegion(),
       Unlock('lockA'),
       Unlock('lockB'),
-      EndIfLong('path'),
+      EndIf('path'),
       EndLoop('run'),
     ])),
     Thread('Thread 2', autoIndent([

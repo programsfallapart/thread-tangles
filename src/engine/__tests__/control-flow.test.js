@@ -5,13 +5,11 @@ import {
   AtomicInc,
   Else,
   EndIf,
-  EndIfLong,
   EndLoop,
   EndWhile,
   Failure,
   Flavor,
   If,
-  IfLong,
   Inc,
   jumpTo,
   Loop,
@@ -186,11 +184,11 @@ describe('branching and looping semantics', () => {
     },
   ])('$name', ({ condition, expectedPc }) => {
     const program = [
-      IfLong(condition, 'path'),
+      If(condition, 'path'),
       Noop(),
       Else('path'),
       Noop(),
-      EndIfLong('path'),
+      EndIf('path'),
     ];
     const session = makeSession([Thread('T', program)]);
     session.step(0);
@@ -199,11 +197,11 @@ describe('branching and looping semantics', () => {
 
   it('else instruction skips the else-body when the if branch already executed', () => {
     const session = makeSession([Thread('T', [
-      IfLong(Lit(true), 'path'),
+      If(Lit(true), 'path'),
       Noop(),
       Else('path'),
       Noop(),
-      EndIfLong('path'),
+      EndIf('path'),
       Noop(),
     ])]);
 

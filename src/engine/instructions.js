@@ -87,23 +87,6 @@ export const EndIf = (name) => ({
   exec: (threadState) => { advance(threadState); },
 });
 
-export const IfLong = (expression, name) => ({
-  type: 'IfLong',
-  name,
-  expression,
-  label: `if (${expression.label}) {`,
-  expandable: false,
-  isBlocking: null,
-  exec: (threadState, memoryVars, _program, _ctx, compiledProgram) => {
-    if (expression.evaluate(threadState, memoryVars)) {
-      advance(threadState);
-    } else {
-      const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'IfLong', name);
-      jumpTo(threadState, jumpTarget);
-    }
-  },
-});
-
 export const Else = (name) => ({
   type: 'Else',
   name,
@@ -114,15 +97,6 @@ export const Else = (name) => ({
     const jumpTarget = getJumpTarget(compiledProgram, 'skipElse', threadState.pc[0], 'Else', name);
     jumpTo(threadState, jumpTarget);
   },
-});
-
-export const EndIfLong = (name) => ({
-  type: 'EndIfLong',
-  name,
-  label: '}',
-  expandable: false,
-  isBlocking: null,
-  exec: (threadState) => { advance(threadState); },
 });
 
 export const While = (expression, name) => ({
@@ -320,19 +294,3 @@ export const IfTryLock = (lockName, name) => ({
   },
 });
 
-export const IfLongTryLock = (lockName, name) => ({
-  type: 'IfLongTryLock',
-  name,
-  lockName,
-  label: `if (tryLock(${lockName})) {`,
-  expandable: false,
-  isBlocking: null,
-  exec: (threadState, memoryVars, _program, _ctx, compiledProgram) => {
-    if (tryAcquireLock(threadState, memoryVars, lockName)) {
-      advance(threadState);
-    } else {
-      const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'IfLongTryLock', name);
-      jumpTo(threadState, jumpTarget);
-    }
-  },
-});

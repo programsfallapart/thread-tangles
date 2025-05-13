@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { IfLongTryLock, IfTryLock, Lock, Unlock } from '../instructions.js';
-import { Else, EndIf, EndIfLong, Noop } from '../instructions.js';
+import { IfTryLock, Lock, Unlock, Else, EndIf, Noop } from '../instructions.js';
 import { lockVar } from '../definitions.js';
 import { makeSession, Thread } from './helpers/engineTestKit.js';
 
@@ -99,14 +98,14 @@ describe('lock instructions', () => {
     expect(session.getState().threads[0].pc[0]).toBe(2);
   });
 
-  it('if-long-try-lock jumps to else branch when try-lock fails', () => {
+  it('if-try-lock jumps to else branch when try-lock fails', () => {
     const session = makeSession(
       [Thread('A', [
-        IfLongTryLock('m', 'path'),
+        IfTryLock('m', 'path'),
         Noop(),
         Else('path'),
         Noop(),
-        EndIfLong('path'),
+        EndIf('path'),
       ])],
       [lockVar('m')]
     );

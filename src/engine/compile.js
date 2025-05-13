@@ -59,14 +59,12 @@ const validateInstructionSymbols = (instruction, variablesByName, threadName, in
       requireVariable(instruction.varName, instruction.type);
       return;
     case 'If':
-    case 'IfLong':
     case 'While':
       validateExpression(instruction.expression, variablesByName, threadName, index);
       return;
     case 'Lock':
     case 'Unlock':
     case 'IfTryLock':
-    case 'IfLongTryLock':
       requireLock(instruction.lockName, instruction.type);
       return;
     default:
@@ -107,12 +105,7 @@ const compileProgram = (program, threadName) => {
       case 'If':
       case 'IfTryLock':
         requireName(instruction, index);
-        stack.push({ kind: 'if', name: instruction.name, startIndex: index });
-        return;
-      case 'IfLong':
-      case 'IfLongTryLock':
-        requireName(instruction, index);
-        stack.push({ kind: 'ifLong', name: instruction.name, startIndex: index, elseIndex: null });
+        stack.push({ kind: 'if', name: instruction.name, startIndex: index, elseIndex: null });
         return;
       case 'While':
         requireName(instruction, index);
@@ -124,7 +117,7 @@ const compileProgram = (program, threadName) => {
         return;
       case 'Else': {
         requireName(instruction, index);
-        const top = expectTop('ifLong', instruction.name, index, 'Else');
+        const top = expectTop('if', instruction.name, index, 'Else');
         if (top.elseIndex !== null) {
           throw controlError(threadName, index, `Else "${instruction.name}" appears more than once.`);
         }
@@ -135,21 +128,11 @@ const compileProgram = (program, threadName) => {
       case 'EndIf': {
         requireName(instruction, index);
         const top = expectTop('if', instruction.name, index, 'EndIf');
-        falseJump[top.startIndex] = index;
-        stack.pop();
-        return;
-      }
-      case 'EndIfLong': {
-        requireName(instruction, index);
-        const top = expectTop('ifLong', instruction.name, index, 'EndIfLong');
         if (top.elseIndex === null) {
-          throw controlError(
-            threadName,
-            index,
-            `IfLong "${instruction.name}" is missing an Else block.`
-          );
+          falseJump[top.startIndex] = index;
+        } else {
+          skipElse[top.elseIndex] = index;
         }
-        skipElse[top.elseIndex] = index;
         stack.pop();
         return;
       }

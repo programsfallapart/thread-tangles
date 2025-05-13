@@ -7,16 +7,14 @@ import {
   Assign,
   Else,
   EndIf,
-  EndIfLong,
   EndLoop,
   EndWhile,
   If,
-  IfLong,
+  Lock,
   Loop,
   Noop,
   While,
 } from '../instructions.js';
-import { Lock } from '../instructions.js';
 
 const makeLevel = (threads, variables = []) =>
   createLevel({
@@ -32,11 +30,11 @@ describe('program compilation and validation', () => {
   it('precomputes jump tables for conditionals and loops', () => {
     const model = createLevelModel(makeLevel(
       [Thread('T', [
-        IfLong(Lit(true), 'path'),
+        If(Lit(true), 'path'),
         Noop(),
         Else('path'),
         Noop(),
-        EndIfLong('path'),
+        EndIf('path'),
         While(Lit(true), 'spin'),
         Noop(),
         EndWhile('spin'),
@@ -62,15 +60,6 @@ describe('program compilation and validation', () => {
     );
 
     expect(() => createLevelModel(level)).toThrow(/compile:.*EndIf "missing"/);
-  });
-
-  it('throws when IfLong is missing an Else block', () => {
-    const level = makeLevel(
-      [Thread('T', [IfLong(Lit(true), 'path'), Noop(), EndIfLong('path')])],
-      [intVar('x', 0)]
-    );
-
-    expect(() => createLevelModel(level)).toThrow(/missing an Else block/);
   });
 
   it('throws when an instruction references an unknown variable', () => {
@@ -121,7 +110,7 @@ describe('program compilation and validation', () => {
   it('compiles nested mixed blocks with correct jump targets', () => {
     const model = createLevelModel(makeLevel(
       [Thread('T', [
-        IfLong(Lit(true), 'outer'),
+        If(Lit(true), 'outer'),
         While(Lit(true), 'spin'),
         If(Lit(false), 'gate'),
         Noop(),
@@ -130,14 +119,14 @@ describe('program compilation and validation', () => {
         Else('outer'),
         Loop('fallback'),
         EndLoop('fallback'),
-        EndIfLong('outer'),
+        EndIf('outer'),
       ])],
       [boolVar('ready', false)]
     ));
 
     const jumps = model.compiledPrograms[0];
-    expect(jumps.falseJump[0]).toBe(7); // IfLong -> first else-body instruction
-    expect(jumps.skipElse[6]).toBe(9); // Else -> EndIfLong
+    expect(jumps.falseJump[0]).toBe(7);
+    expect(jumps.skipElse[6]).toBe(9);
     expect(jumps.falseJump[1]).toBe(6); // While false -> after EndWhile
     expect(jumps.falseJump[2]).toBe(4); // If false -> EndIf
     expect(jumps.backJump[5]).toBe(1); // EndWhile -> While
@@ -148,13 +137,13 @@ describe('program compilation and validation', () => {
     const model = createLevelModel(makeLevel(
       [
         Thread('A', [
-          IfLong(Lit(true), 'a'),
+          If(Lit(true), 'a'),
           If(Lit(false), 'b'),
           EndIf('b'),
           Else('a'),
           While(Lit(true), 'w'),
           EndWhile('w'),
-          EndIfLong('a'),
+          EndIf('a'),
         ]),
         Thread('B', [
           Loop('spin'),

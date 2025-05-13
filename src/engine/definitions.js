@@ -1,6 +1,6 @@
 export const autoIndent = (instructions) => {
-  const openers = new Set(['If', 'IfLong', 'IfTryLock', 'IfLongTryLock', 'Else', 'While', 'Loop']);
-  const closers = new Set(['EndIf', 'EndIfLong', 'Else', 'EndWhile', 'EndLoop']);
+  const openers = new Set(['If', 'IfTryLock', 'Else', 'While', 'Loop']);
+  const closers = new Set(['EndIf', 'Else', 'EndWhile', 'EndLoop']);
   let depth = 0;
   return instructions.map((instr) => {
     if (closers.has(instr.type)) depth = Math.max(0, depth - 1);
