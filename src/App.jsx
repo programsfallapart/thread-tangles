@@ -61,17 +61,17 @@ export default function App() {
     reset,
   } = useEngine(level);
 
-  const handleSelect = useCallback((lvl) => {
+  const handleSelect = (lvl) => {
     setLevelInUrl(lvl.id);
     setLevel(lvl);
     setOutcomeOpen(true);
-  }, []);
+  };
 
-  const handleBack = useCallback(() => {
+  const handleBack = () => {
     setLevelInUrl(null);
     setLevel(null);
     setOutcomeOpen(true);
-  }, []);
+  };
 
   const handleReset = useCallback(() => { reset(); setOutcomeOpen(true); }, [reset]);
   const handleUndo = useCallback(() => { undo(); setOutcomeOpen(true); }, [undo]);
@@ -88,9 +88,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <span className="app-title" onClick={handleBack} style={{ cursor: level ? 'pointer' : 'default' }}>
+        <button className="app-title" onClick={handleBack} aria-label="Back to level select">
           THREAD TANGLES
-        </span>
+        </button>
         {level
           ? <span className="app-subtitle text-amber">{level.name}</span>
           : <span className="app-subtitle">a concurrency puzzle game</span>

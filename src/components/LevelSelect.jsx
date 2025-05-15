@@ -9,13 +9,14 @@ export function LevelSelect({ campaign, onSelect }) {
           </p>
           <ul className="level-list">
             {chapter.levels.map((level) => (
-              <li
-                key={level.id}
-                className="level-item"
-                onClick={() => onSelect(level)}
-              >
-                <span className="level-name">{level.name}</span>
-                <span className="level-desc">{level.description.slice(0, 60)}…</span>
+              <li key={level.id}>
+                <button
+                  className="level-item"
+                  onClick={() => onSelect(level)}
+                >
+                  <span className="level-name">{level.name}</span>
+                  <span className="level-desc">{level.description.slice(0, 60)}…</span>
+                </button>
               </li>
             ))}
           </ul>
