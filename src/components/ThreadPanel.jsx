@@ -7,6 +7,7 @@ export function ThreadPanel({ thread, threadMeta, onStep, onExpand, victory }) {
 
   const done = threadMeta.status.done;
   const blocked = threadMeta.status.blocked;
+  const blockingReason = threadMeta.status.blockingReason;
   const statusLabel = threadMeta.status.statusLabel;
 
   const canStep = Boolean(!victory && threadMeta.actions.canStep);
@@ -70,6 +71,10 @@ export function ThreadPanel({ thread, threadMeta, onStep, onExpand, victory }) {
           </li>
         )}
       </ul>
+
+      {blockingReason && (
+        <div className="blocking-reason">{blockingReason}</div>
+      )}
 
       {canStep && (
         <div className="btn-row" style={{ padding: '8px 12px', borderTop: '1px solid var(--grey-dim)' }}>
