@@ -161,6 +161,8 @@ body::before {
   position: relative;
   border: var(--border);
   background-color: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
 }
 
 .thread-panel::before,
@@ -221,6 +223,7 @@ body::before {
 .instruction-list {
   list-style: none;
   padding: 10px 0;
+  flex: 1;
 }
 
 .instruction-row {
@@ -421,6 +424,11 @@ button.btn-next:hover:not(:disabled) {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+.thread-panel > .btn-row {
+  padding: 8px 12px;
+  border-top: 1px solid var(--grey-dim);
 }
 
 /* ─── Briefing panel ─────────────────────────────────────────────────── */
