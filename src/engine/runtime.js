@@ -6,20 +6,9 @@ export const createLevelModel = (level) => {
   return { level, programs, compiledPrograms, variablesByName };
 };
 
-const clonePlain = (value) => {
-  if (typeof structuredClone !== 'function') {
-    throw new Error(
-      'Engine requires global structuredClone for state cloning.'
-    );
-  }
-  return structuredClone(value);
-};
-
-const cloneVar = (v) => clonePlain(v);
-
 const cloneMemoryVars = (memoryVars) =>
   Object.fromEntries(
-    Object.entries(memoryVars).map(([name, value]) => [name, cloneVar(value)])
+    Object.entries(memoryVars).map(([name, value]) => [name, structuredClone(value)])
   );
 
 const cloneThread = (threadState) => ({
@@ -44,7 +33,7 @@ const initThreadState = (thread, index) => ({
 
 const initMemoryVars = (variables) =>
   Object.fromEntries(
-    variables.map((v) => [v.name, cloneVar(v)])
+    variables.map((v) => [v.name, structuredClone(v)])
   );
 
 const getThreadProgram = (levelModel, tid) => levelModel.programs[tid] || [];
