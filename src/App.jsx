@@ -131,7 +131,7 @@ export default function App() {
                 outcome={victory}
                 onReset={handleReset}
                 onUndo={handleUndo}
-                onNext={victory.type === 'win' && handleNext}
+                onNext={victory.type === 'win' ? handleNext : null}
                 onClose={() => setOutcomeOpen(false)}
               />
             )}
