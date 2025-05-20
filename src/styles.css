@@ -431,6 +431,10 @@ button.btn-next:hover:not(:disabled) {
   border-top: 1px solid var(--grey-dim);
 }
 
+.outcome-box .btn-row {
+  justify-content: center;
+}
+
 /* ─── Briefing panel ─────────────────────────────────────────────────── */
 .briefing-panel {
   border-color: var(--amber-dim);
@@ -620,6 +624,7 @@ button.btn-next:hover:not(:disabled) {
 }
 
 /* ─── Misc helpers ───────────────────────────────────────────────────── */
+.spacer      { flex: 1; }
 .text-cyan   { color: var(--cyan); }
 .text-amber  { color: var(--amber); }
 .text-red    { color: var(--red); }

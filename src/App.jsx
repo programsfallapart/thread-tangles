@@ -95,7 +95,7 @@ export default function App() {
           ? <span className="app-subtitle text-amber">{level.name}</span>
           : <span className="app-subtitle">a concurrency puzzle game</span>
         }
-        <span style={{ flex: 1 }} />
+        <span className="spacer" />
         {level && (
           <button onClick={handleBack}>← levels</button>
         )}

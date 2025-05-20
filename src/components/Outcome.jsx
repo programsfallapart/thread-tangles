@@ -10,7 +10,7 @@ export function Outcome({ outcome, onReset, onUndo, onNext, onClose }) {
           {isWin ? '// BUG TRIGGERED' : '// SAFE EXIT'}
         </div>
         <p className="outcome-reason">{outcome.reason}</p>
-        <div className="btn-row" style={{ justifyContent: 'center' }}>
+        <div className="btn-row">
           <button className="btn-undo" onClick={onUndo}>
             Undo Last Step
           </button>
