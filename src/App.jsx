@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useEngine } from './hooks/useEngine.js';
+import { useProgress } from './hooks/useProgress.js';
 import { T1 } from './levels/tutorial.js';
 import { U1, U2, U3 } from './levels/unsync.js';
 import { L1, L2, L3 } from './levels/locks.js';
@@ -61,6 +62,12 @@ export default function App() {
     reset,
   } = useEngine(level);
 
+  const { solvedSet, markSolved, resetProgress } = useProgress();
+
+  useEffect(() => {
+    if (victory?.type === 'win' && level) markSolved(level.id);
+  }, [victory, level, markSolved]);
+
   const handleSelect = (lvl) => {
     setLevelInUrl(lvl.id);
     setLevel(lvl);
@@ -103,7 +110,12 @@ export default function App() {
 
       <main className="app-body">
         {!level && (
-          <LevelSelect campaign={CAMPAIGN} onSelect={handleSelect} />
+          <LevelSelect
+            campaign={CAMPAIGN}
+            solvedSet={solvedSet}
+            onSelect={handleSelect}
+            onResetProgress={resetProgress}
+          />
         )}
 
         {level && state && (

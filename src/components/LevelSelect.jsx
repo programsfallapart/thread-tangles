@@ -1,4 +1,4 @@
-export function LevelSelect({ campaign, onSelect }) {
+export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) {
   return (
     <div className="level-select">
       {campaign.map((chapter) => (
@@ -11,7 +11,7 @@ export function LevelSelect({ campaign, onSelect }) {
             {chapter.levels.map((level) => (
               <li key={level.id}>
                 <button
-                  className="level-item"
+                  className={`level-item${solvedSet.has(level.id) ? ' solved' : ''}`}
                   onClick={() => onSelect(level)}
                 >
                   <span className="level-name">{level.name}</span>
@@ -22,6 +22,11 @@ export function LevelSelect({ campaign, onSelect }) {
           </ul>
         </div>
       ))}
+      {solvedSet.size > 0 && (
+        <button className="btn-reset-progress" onClick={onResetProgress}>
+          Reset Progress
+        </button>
+      )}
     </div>
   );
 }
