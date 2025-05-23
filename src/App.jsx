@@ -83,6 +83,22 @@ export default function App() {
   const handleReset = useCallback(() => { reset(); setOutcomeOpen(true); }, [reset]);
   const handleUndo = useCallback(() => { undo(); setOutcomeOpen(true); }, [undo]);
 
+  useEffect(() => {
+    if (!level || !state) return;
+    const onKeyDown = (e) => {
+      if (e.code === 'KeyZ' && !e.metaKey && !e.ctrlKey) { handleUndo(); return; }
+      if (e.code === 'KeyR' && !e.metaKey && !e.ctrlKey) { handleReset(); return; }
+      const digit = e.code.match(/^Digit(\d)$/)?.[1];
+      if (!digit) return;
+      const tid = Number(digit) - 1;
+      if (tid < 0 || tid >= state.threads.length) return;
+      if (e.shiftKey) expand(tid);
+      else step(tid);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [level, state, step, expand, handleUndo, handleReset]);
+
   const currentIndex = ALL_LEVELS.findIndex((l) => l.id === level?.id);
   const nextLevel = currentIndex >= 0 && currentIndex < ALL_LEVELS.length - 1
     ? ALL_LEVELS[currentIndex + 1]
