@@ -14,7 +14,10 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
                   className={`level-item${solvedSet.has(level.id) ? ' solved' : ''}`}
                   onClick={() => onSelect(level)}
                 >
-                  <span className="level-name">{level.name}</span>
+                  <span className="level-name">
+                    {level.name}
+                    {solvedSet.has(level.id) && <span className="solved-badge">SOLVED</span>}
+                  </span>
                   <span className="level-desc">{level.description.slice(0, 60)}…</span>
                 </button>
               </li>
