@@ -6,6 +6,50 @@
 }
 
 :root {
+  --bg:         #0d1219;
+  --bg-panel:   #151d28;
+  --bg-deep:    #080c12;
+  --cyan:       #56d4c8;
+  --cyan-dim:   #2a8f85;
+  --amber:      #ffc145;
+  --amber-dim:  #b8862e;
+  --red:        #ef5f5f;
+  --red-dim:    #8a2828;
+  --green:      #52c97e;
+  --white:      #dce4ec;
+  --white-dim:  #7a8a9a;
+  --grey:       #546474;
+  --grey-dim:   #2d3d4d;
+  --font-title: 'Share Tech Mono', monospace;
+  --font-mono:  'JetBrains Mono', monospace;
+  --border:     1px solid var(--grey-dim);
+  --border-cyan:  1px solid var(--cyan-dim);
+  --border-amber: 1px solid var(--amber-dim);
+  --border-red:   1px solid var(--red-dim);
+  --overlay-bg: rgba(8, 12, 18, 0.9);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:         #ffffff;
+    --bg-panel:   #f4f6fa;
+    --bg-deep:    #e8ecf4;
+    --cyan:       #2b5cd9;
+    --cyan-dim:   #8da4d6;
+    --amber:      #1a3a8a;
+    --amber-dim:  #7088b8;
+    --red:        #c0392b;
+    --red-dim:    #e6b8b3;
+    --green:      #27ae60;
+    --white:      #1c2d4a;
+    --white-dim:  #6b7fa0;
+    --grey:       #5a6d85;
+    --grey-dim:   #cdd5e0;
+    --overlay-bg: rgba(255, 255, 255, 0.92);
+  }
+}
+
+[data-theme="light"] {
   --bg:         #ffffff;
   --bg-panel:   #f4f6fa;
   --bg-deep:    #e8ecf4;
@@ -20,12 +64,7 @@
   --white-dim:  #6b7fa0;
   --grey:       #5a6d85;
   --grey-dim:   #cdd5e0;
-  --font-title: 'Share Tech Mono', monospace;
-  --font-mono:  'JetBrains Mono', monospace;
-  --border:     1px solid var(--grey-dim);
-  --border-cyan:  1px solid var(--cyan-dim);
-  --border-amber: 1px solid var(--amber-dim);
-  --border-red:   1px solid var(--red-dim);
+  --overlay-bg: rgba(255, 255, 255, 0.92);
 }
 
 html, body {
@@ -111,6 +150,20 @@ body::before {
   color: var(--amber-dim);
   font-size: 12px;
   letter-spacing: 3px;
+}
+
+.btn-theme {
+  font-size: 18px;
+  padding: 4px 10px;
+  border: 1px solid var(--cyan-dim);
+  color: var(--cyan);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.btn-theme:hover:not(:disabled) {
+  background: var(--cyan);
+  color: #ffffff;
 }
 
 .app-body {
@@ -517,7 +570,7 @@ button.btn-next:hover:not(:disabled) {
 .outcome-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--overlay-bg);
   display: flex;
   align-items: center;
   justify-content: center;

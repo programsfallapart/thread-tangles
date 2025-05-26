@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useEngine } from './hooks/useEngine.js';
 import { useProgress } from './hooks/useProgress.js';
+import { useTheme } from './hooks/useTheme.js';
 import { T1 } from './levels/tutorial.js';
 import { U1, U2, U3 } from './levels/unsync.js';
 import { L1, L2, L3 } from './levels/locks.js';
@@ -63,6 +64,7 @@ export default function App() {
   } = useEngine(level);
 
   const { solvedSet, markSolved, resetProgress } = useProgress();
+  const { theme, toggle: toggleTheme } = useTheme();
 
   useEffect(() => {
     if (victory?.type === 'win' && level) markSolved(level.id);
@@ -119,6 +121,9 @@ export default function App() {
           : <span className="app-subtitle">a concurrency puzzle game</span>
         }
         <span className="spacer" />
+        <button className="btn-theme" onClick={toggleTheme} aria-label="Toggle theme">
+          {theme === 'dark' ? '\u2600' : '\u263E'}
+        </button>
         {level && (
           <button onClick={handleBack}>← levels</button>
         )}
