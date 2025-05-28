@@ -47,3 +47,12 @@ export const Neq = (left, right) => ({
   label: `${left.label} != ${right.label}`,
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) !== right.evaluate(threadState, memoryVars),
 });
+
+export const And = (left, right) => ({
+  exprType: 'binary',
+  op: 'and',
+  left,
+  right,
+  label: `${left.label} && ${right.label}`,
+  evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) && right.evaluate(threadState, memoryVars),
+});

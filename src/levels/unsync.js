@@ -1,5 +1,5 @@
 import { createLevel, Thread, autoIndent, boolVar, intVar } from '../engine/definitions.js';
-import { V, Lit, Add, Sub, Eq, Neq } from '../engine/expressions.js';
+import { V, Lit, Add, Sub, Eq, Neq, And } from '../engine/expressions.js';
 import {
   While, EndWhile, Assign, Flavor, Failure,
   Loop, EndLoop, Inc, If, EndIf,
@@ -8,41 +8,48 @@ import {
 
 export const U1 = createLevel({
   id: '2.1',
-  name: '2.1 · Homemade Lock',
-  description: 'A boolean flag as a lock. The logic looks airtight. It isn\'t.',
-  briefing: `Both threads share a boolean \`claimed\` and use it as a homemade lock:
+  name: '2.1 · After You',
+  description: 'Two threads, two flags, one turn variable. Almost safe',
+  briefing: `Two threads try to protect a critical section using a broken implementation of Peterson's algorithm.
 
-  1. Wait until \`claimed == false\`
-  2. Set \`claimed = true\`
-  3. Enter the protected region
-  4. Set \`claimed = false\`
+Each thread:
 
-Only one thread should ever be inside.
+  1. Raises its own flag to signal "I want to enter"
+  2. Sets \`turn\` to the other thread's number to yield priority
+  3. Spins while the other's flag is up AND \`turn\` points away
 
-But the check and the set are two separate steps. The scheduler can switch threads between them.
+If both flags are up, \`turn\` breaks the tie: whoever wrote it last yielded, so the other goes first.
 
-Your mission: find the interleaving that lets both threads through.`,
-  victoryText: 'Bug reproduced. Both threads passed the spin-check before either set claimed = true. A boolean is never enough.',
+The implementation has a subtle bug. Find the interleaving that puts both threads inside the protected region.`,
+  victoryText: 'The bug: setting turn before raising the flag leaves a window where intent is invisible. In the correct Peterson\'s algorithm, you raise your flag first, then set turn.',
   threads: [
     Thread('Thread 1', autoIndent([
-      While(Eq(V('claimed'), Lit(true)), 'wait'),
+      Loop('run'),
+      Assign('turn', Lit(2)),
+      Assign('flag1', Lit(true)),
+      While(And(Eq(V('flag2'), Lit(true)), Eq(V('turn'), Lit(2))), 'wait'),
       Flavor('/* spin */'),
       EndWhile('wait'),
-      Assign('claimed', Lit(true)),
       ProtectedRegion(),
-      Assign('claimed', Lit(false)),
+      Assign('flag1', Lit(false)),
+      EndLoop('run'),
     ])),
     Thread('Thread 2', autoIndent([
-      While(Eq(V('claimed'), Lit(true)), 'wait'),
+      Loop('run'),
+      Assign('turn', Lit(1)),
+      Assign('flag2', Lit(true)),
+      While(And(Eq(V('flag1'), Lit(true)), Eq(V('turn'), Lit(1))), 'wait'),
       Flavor('/* spin */'),
       EndWhile('wait'),
-      Assign('claimed', Lit(true)),
       ProtectedRegion(),
-      Assign('claimed', Lit(false)),
+      Assign('flag2', Lit(false)),
+      EndLoop('run'),
     ])),
   ],
   variables: [
-    boolVar('claimed', false),
+    boolVar('flag1', false),
+    boolVar('flag2', false),
+    intVar('turn', 0),
   ],
 });
 
