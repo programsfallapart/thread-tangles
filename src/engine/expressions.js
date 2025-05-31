@@ -48,6 +48,24 @@ export const Neq = (left, right) => ({
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) !== right.evaluate(threadState, memoryVars),
 });
 
+export const Lt = (left, right) => ({
+  exprType: 'binary',
+  op: 'lt',
+  left,
+  right,
+  label: `${left.label} < ${right.label}`,
+  evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) < right.evaluate(threadState, memoryVars),
+});
+
+export const Gte = (left, right) => ({
+  exprType: 'binary',
+  op: 'gte',
+  left,
+  right,
+  label: `${left.label} >= ${right.label}`,
+  evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) >= right.evaluate(threadState, memoryVars),
+});
+
 export const And = (left, right) => ({
   exprType: 'binary',
   op: 'and',

@@ -180,6 +180,18 @@ export const Assign = (varName, expression) => ({
   },
 });
 
+export const Create = (varName) => ({
+  type: 'Create',
+  varName,
+  label: `${varName} = new ???();`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars) => {
+    memoryVars[varName].value = 1;
+    advance(threadState);
+  },
+});
+
 export const Inc = (varName) => ({
   type: 'Inc',
   varName,

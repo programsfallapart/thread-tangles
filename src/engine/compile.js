@@ -37,22 +37,26 @@ const validateInstructionSymbols = (instruction, variablesByName, threadName, in
     }
   };
 
-  const requireLock = (name, purpose) => {
+  const requireKind = (name, kind, purpose) => {
     requireVariable(name, purpose);
     const variable = variablesByName.get(name);
-    if (variable.kind !== 'lock') {
+    if (variable.kind !== kind) {
       throw symbolError(
         threadName,
         index,
-        `${purpose} expects a lock variable, but "${name}" is "${variable.kind}".`
+        `${purpose} expects a ${kind} variable, but "${name}" is "${variable.kind}".`
       );
     }
+    return variable;
   };
 
   switch (instruction.type) {
     case 'Assign':
-      requireVariable(instruction.varName, 'Assign');
+      requireVariable(instruction.varName, instruction.type);
       validateExpression(instruction.expression, variablesByName, threadName, index);
+      return;
+    case 'Create':
+      requireKind(instruction.varName, 'obj', instruction.type);
       return;
     case 'Inc':
     case 'AtomicInc':
@@ -65,7 +69,7 @@ const validateInstructionSymbols = (instruction, variablesByName, threadName, in
     case 'Lock':
     case 'Unlock':
     case 'IfTryLock':
-      requireLock(instruction.lockName, instruction.type);
+      requireKind(instruction.lockName, 'lock', instruction.type);
       return;
     default:
       return;
@@ -182,12 +186,20 @@ const validateVariables = (variables) => {
   return byName;
 };
 
+const resolveLabel = (instruction, variablesByName) => {
+  if (instruction.type === 'Create') {
+    const variable = variablesByName.get(instruction.varName);
+    instruction.label = `${instruction.varName} = new ${variable.typeName}();`;
+  }
+};
+
 export const compileLevelPrograms = (level, programs) => {
   const variablesByName = validateVariables(level.variables ?? []);
   const compiledPrograms = programs.map((program, threadIndex) => {
     const threadName = level.threads[threadIndex]?.name ?? `Thread ${threadIndex + 1}`;
     program.forEach((instruction, index) => {
       validateInstructionSymbols(instruction, variablesByName, threadName, index);
+      resolveLabel(instruction, variablesByName);
     });
     return compileProgram(program, threadName);
   });

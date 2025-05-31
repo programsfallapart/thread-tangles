@@ -2,8 +2,8 @@ import { useState, useCallback, useEffect } from 'react';
 import { useEngine } from './hooks/useEngine.js';
 import { useProgress } from './hooks/useProgress.js';
 import { useTheme } from './hooks/useTheme.js';
-import { T1 } from './levels/tutorial.js';
-import { U1, U2, U3 } from './levels/unsync.js';
+import { T1, T2, T3 } from './levels/tutorial.js';
+import { U1 } from './levels/unsync.js';
 import { L1, L2, L3 } from './levels/locks.js';
 import { ThreadPanel } from './components/ThreadPanel.jsx';
 import { SharedMemoryPanel } from './components/SharedMemoryPanel.jsx';
@@ -13,14 +13,14 @@ import { Briefing } from './components/Briefing.jsx';
 
 const CAMPAIGN = [
   {
-    name: '1 — Boot Sequence',
-    description: 'Learn to schedule threads and trigger race conditions.',
-    levels: [T1],
+    name: '1 — Torn Operations',
+    description: 'Learn to schedule threads and exploit non-atomic operations.',
+    levels: [T1, T2, T3],
   },
   {
-    name: '2 — Shared State',
-    description: 'Exploit non-atomic operations on shared variables.',
-    levels: [U1, U2, U3],
+    name: '2 — Temporary Ordering',
+    description: 'Algorithms that almost work. Find the interleaving that breaks them.',
+    levels: [U1],
   },
   {
     name: '3 — Locks & Deadlocks',

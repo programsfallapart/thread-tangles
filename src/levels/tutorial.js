@@ -1,45 +1,136 @@
-import { createLevel, Thread, autoIndent, intVar } from '../engine/definitions.js';
-import { V, Eq, Lit, Add } from '../engine/expressions.js';
-import { Flavor, ProtectedRegion, If, EndIf, Assign } from '../engine/instructions.js';
+import { createLevel, Thread, autoIndent, intVar, objVar } from '../engine/definitions.js';
+import { V, Lit, Add, Eq, Neq, Gte, And } from '../engine/expressions.js';
+import {
+  Assign, Create, Inc, If, EndIf, While, EndWhile,
+  Flavor, Failure, Loop, EndLoop, ProtectedRegion,
+} from '../engine/instructions.js';
 
 export const T1 = createLevel({
   id: '1.1',
-  name: '1.1 · First Contact',
-  description: 'Learn the basics. Two threads, a shared counter, and a guard that isn\'t as tight as it looks.',
-  briefing:
-`Threads run concurrently. On one core the OS time-slices them. On multiple cores they run in true parallel, but only one thread can access a memory address at a time. Either way, the order is unpredictable.
+  name: '1.1 · Phantom Tick',
+  description: 'Two threads share a counter, one handler protocol',
+  briefing: `Threads run concurrently. On one core the OS time-slices them. On multiple cores they run in true parallel, but only one thread can access a memory address at a time. Either way, the order is unpredictable.
 
-In this game, you play the scheduler. Each \`Step\` button advances one thread by one instruction. The sequence of steps you choose across threads is called an interleaving:
+In this game, you play the scheduler. Each \`Step\` button advances one thread by one instruction. The sequence you choose is called an interleaving:
 
   T1: ──■─────■──■──     ■ = one step
   T2: ─────■────────■─
-  time ──────────────────→
+time: ──────────────────→
 
-A protected region is code that assumes only one thread is inside at a time. If two threads are in it simultaneously, the program has a concurrency bug. 
+Two error-handler threads share an \`errors\` counter. Both fire when \`errors\` hits 5. The protocol: exactly one handler should respond per threshold crossing.
 
-Each thread increments \`count\` then checks \`if (count == 1)\` to enter the protected region. Only one should ever pass.
+Each thread:
 
-But \`count = count + 1\` is not atomic. Click \`Expand\` to reveal the two-step read-then-write hiding inside.
+  1. Increments \`errors\`
+  2. Checks if \`errors == 5\`
+  3. If yes, enters the recovery handler
 
-Your mission: find the interleaving that reproduces the bug.`,
-  victoryText: 'Bug reproduced. Both reads saw count == 0, both writes set count = 1, both guards passed.',
+Try stepping both threads normally. Only one ever sees 5. The other overshoots.
+
+Now try something different. \`Inc\` is not atomic. Click \`Expand\` to reveal the two-step read-then-write hiding inside. If two threads both read before either writes, they compute the same new value. One increment is lost, a phantom tick.
+
+Your mission: Make both handlers respond to the same threshold crossing.`,
+  victoryText: 'A phantom tick collapsed two increments into one. Both handlers saw errors == 5 and fired simultaneously.',
   threads: [
-    Thread('Thread 1', autoIndent([
-      Flavor('prepare()'),
-      Assign('count', Add(V('count'), Lit(1))),
-      If(Eq(V('count'), Lit(1)), 'gate'),
+    Thread('Thread A', autoIndent([
+      Loop('cycle'),
+      Inc('errors'),
+      If(Eq(V('errors'), Lit(5)), 'fire'),
       ProtectedRegion(),
-      EndIf('gate'),
+      EndIf('fire'),
+      EndLoop('cycle'),
     ])),
-    Thread('Thread 2', autoIndent([
-      Flavor('prepare()'),
-      Assign('count', Add(V('count'), Lit(1))),
-      If(Eq(V('count'), Lit(1)), 'gate'),
+    Thread('Thread B', autoIndent([
+      Loop('cycle'),
+      Inc('errors'),
+      If(Eq(V('errors'), Lit(5)), 'fire'),
       ProtectedRegion(),
-      EndIf('gate'),
+      EndIf('fire'),
+      EndLoop('cycle'),
     ])),
   ],
   variables: [
-    intVar('count', 0),
+    intVar('errors', 0),
+  ],
+});
+
+export const T2 = createLevel({
+  id: '1.2',
+  name: '1.2 · The Singleton',
+  description: 'Two threads, one lazy init, zero protection',
+  briefing: `The program is supposed to create a shared singleton. It checks if \`instance\` is null, then creates a \`new Instance()\`. A \`created\` counter tracks how many objects were actually allocated. If it reaches 2, the system raises an error.
+
+Your mission: Trigger the double initialization.`,
+  victoryText: 'Both threads saw instance == null before either could write it. Checking a variable and acting on the result are two separate steps — anything can happen in between.',
+  threads: [
+    Thread('Thread A', autoIndent([
+      If(Eq(V('instance'), Lit(null)), 'chk'),
+      Create('instance'),
+      Assign('created', Add(V('created'), Lit(1))),
+      EndIf('chk'),
+      If(Gte(V('created'), Lit(2)), 'fail'),
+      Failure('DOUBLE INIT', 'Two instances were created.'),
+      EndIf('fail'),
+    ])),
+    Thread('Thread B', autoIndent([
+      If(Eq(V('instance'), Lit(null)), 'chk'),
+      Create('instance'),
+      Assign('created', Add(V('created'), Lit(1))),
+      EndIf('chk'),
+      If(Gte(V('created'), Lit(2)), 'fail'),
+      Failure('DOUBLE INIT', 'Two instances were created.'),
+      EndIf('fail'),
+    ])),
+  ],
+  variables: [
+    objVar('instance', 'Instance'),
+    intVar('created', 0),
+  ],
+});
+
+export const T3 = createLevel({
+  id: '1.3',
+  name: '1.3 · Stale Cache',
+  description: 'Two writers, one cache, a verifier that catches the mismatch',
+  briefing: `Two service threads share a cache with two variables: \`lastInput\` and \`lastOutput\`. Service A caches factorial(6) = 720. Service B caches factorial(4) = 24.
+
+Each service:
+
+  1. Writes its input to \`lastInput\`
+  2. Computes the result
+  3. Writes its output to \`lastOutput\`
+
+A verifier thread spins until the cache is populated, then checks: does \`lastOutput\` actually match \`lastInput\`?
+
+The programmer assumes each service writes both variables together. But there is no atomic "write both" operation. If two services interleave their writes, the cache can hold one service's input paired with the other's output.
+
+Make the verifier observe an inconsistent cache.`,
+  victoryText: 'The cache held one thread\'s input paired with another thread\'s output. Two variables that form an invariant must be updated atomically. Without that, any reader between the two writes sees a state that should never exist.',
+  threads: [
+    Thread('Thread A', autoIndent([
+      Assign('lastInput', Lit(6)),
+      Flavor('compute(6)'),
+      Assign('lastOutput', Lit(720)),
+    ])),
+    Thread('Thread B', autoIndent([
+      Assign('lastInput', Lit(4)),
+      Flavor('compute(4)'),
+      Assign('lastOutput', Lit(24)),
+    ])),
+    Thread('Verifier', autoIndent([
+      While(Eq(V('lastOutput'), Lit(0)), 'wait'),
+      Flavor('/* spin */'),
+      EndWhile('wait'),
+      If(And(Eq(V('lastInput'), Lit(6)), Neq(V('lastOutput'), Lit(720))), 'chk1'),
+      Failure('STALE CACHE', 'Cache says input 6 but output is not 720.'),
+      EndIf('chk1'),
+      If(And(Eq(V('lastInput'), Lit(4)), Neq(V('lastOutput'), Lit(24))), 'chk2'),
+      Failure('STALE CACHE', 'Cache says input 4 but output is not 24.'),
+      EndIf('chk2'),
+    ])),
+  ],
+  variables: [
+    intVar('lastInput', 0),
+    intVar('lastOutput', 0),
   ],
 });

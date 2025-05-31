@@ -34,6 +34,13 @@ export const intVar = (name, defaultValue) => ({
   value: defaultValue,
 });
 
+export const objVar = (name, typeName) => ({
+  name,
+  kind: 'obj',
+  typeName,
+  value: null,
+});
+
 export const lockVar = (name) => ({
   name,
   kind: 'lock',
@@ -48,6 +55,8 @@ export const displayVar = (v) => {
       return String(v.value);
     case 'int':
       return String(v.value);
+    case 'obj':
+      return v.value === null ? 'null' : v.typeName;
     case 'lock':
       if (v.lockCount <= 0) return '[unlocked]';
       return v.lockCount > 1
