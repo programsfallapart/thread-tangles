@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { useEngine } from './hooks/useEngine.js';
 import { useProgress } from './hooks/useProgress.js';
 import { useTheme } from './hooks/useTheme.js';
-import { T1, T2, T3 } from './levels/tutorial.js';
+import { T1, T2, T3, T4 } from './levels/tutorial.js';
 import { U1 } from './levels/unsync.js';
 import { L1, L2, L3 } from './levels/locks.js';
 import { ThreadPanel } from './components/ThreadPanel.jsx';
@@ -10,12 +10,13 @@ import { SharedMemoryPanel } from './components/SharedMemoryPanel.jsx';
 import { Outcome } from './components/Outcome.jsx';
 import { LevelSelect } from './components/LevelSelect.jsx';
 import { Briefing } from './components/Briefing.jsx';
+import { Interlude } from './components/Interlude.jsx';
 
 const CAMPAIGN = [
   {
     name: '1 — Torn Operations',
     description: 'Learn to schedule threads and exploit non-atomic operations.',
-    levels: [T1, T2, T3],
+    levels: [T1, T2, T3, T4],
   },
   {
     name: '2 — Temporary Ordering',
@@ -69,6 +70,10 @@ export default function App() {
   useEffect(() => {
     if (victory?.type === 'win' && level) markSolved(level.id);
   }, [victory, level, markSolved]);
+
+  useEffect(() => {
+    if (level?.type === 'interlude') markSolved(level.id);
+  }, [level, markSolved]);
 
   const handleSelect = (lvl) => {
     setLevelInUrl(lvl.id);
@@ -139,7 +144,11 @@ export default function App() {
           />
         )}
 
-        {level && state && (
+        {level && level.type === 'interlude' && (
+          <Interlude level={level} onNext={handleNext} />
+        )}
+
+        {level && !level.type && state && (
           <>
             <SharedMemoryPanel memory={state.memory} />
             <div className="thread-grid">

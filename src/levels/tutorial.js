@@ -1,4 +1,4 @@
-import { createLevel, Thread, autoIndent, intVar, objVar } from '../engine/definitions.js';
+import { createLevel, createInterlude, Thread, autoIndent, intVar, objVar } from '../engine/definitions.js';
 import { V, Lit, Add, Eq, Neq, Gte, And } from '../engine/expressions.js';
 import {
   Assign, Create, Inc, If, EndIf, While, EndWhile,
@@ -133,4 +133,24 @@ Make the verifier observe an inconsistent cache.`,
     intVar('lastInput', 0),
     intVar('lastOutput', 0),
   ],
+});
+
+export const T4 = createInterlude({
+  id: '1.i',
+  name: 'Torn Operations Overview',
+  title: 'Chapter 1: Torn Operations',
+  body: `Every bug in this chapter had the same shape: operations that needed to happen together were torn apart by a context switch.
+
+The gap was hiding in three different places:
+
+  1.1 Phantom Tick
+  Inside a single expression. \`errors++\` looks atomic, but it reads, computes, then writes. A second thread can slip between the read and the write, and one increment vanishes.
+
+  1.2 The Singleton
+  Between a condition and its action. \`if (instance == null)\` and \`instance = new Instance()\` are two steps. Both threads can pass the check before either acts on it.
+
+  1.3 Stale Cache
+  Between two related writes. \`lastInput\` and \`lastOutput\` form a pair, but updating them is two separate operations. A reader between the writes sees a state that was never intended.
+
+The fix for all three is the same idea: make the compound operation atomic. The next chapters explore the tools that do this, and what happens when those tools are used incorrectly.`,
 });

@@ -751,3 +751,44 @@ hr.trace {
 .badge-cyan  { color: var(--cyan); }
 .badge-amber { color: var(--amber); }
 .badge-red   { color: var(--red); }
+
+/* ─── Interlude ─────────────────────────────────────────────────────── */
+.interlude {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.interlude-panel {
+  border-color: var(--cyan-dim);
+}
+
+.interlude-body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--white);
+  line-height: 1.8;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.interlude-nav {
+  margin-top: 24px;
+  text-align: right;
+}
+
+.interlude-item {
+  border-style: dashed;
+  justify-content: center;
+}
+
+.interlude-item .level-name {
+  color: var(--cyan);
+}
+
+.interlude-item.read {
+  border-color: var(--green);
+}
+
+.interlude-item.read .level-name {
+  color: var(--green);
+}

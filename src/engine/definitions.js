@@ -22,6 +22,9 @@ export const createLevel = ({
   variables = [],
 }) => ({ id, name, description, briefing, victoryText, threads, variables });
 
+export const createInterlude = ({ id, name, title, body }) =>
+  ({ id, name, title, body, type: 'interlude' });
+
 export const boolVar = (name, defaultValue) => ({
   name,
   kind: 'bool',

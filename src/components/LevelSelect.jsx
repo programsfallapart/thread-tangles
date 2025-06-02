@@ -10,16 +10,25 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
           <ul className="level-list">
             {chapter.levels.map((level) => (
               <li key={level.id}>
-                <button
-                  className={`level-item${solvedSet.has(level.id) ? ' solved' : ''}`}
-                  onClick={() => onSelect(level)}
-                >
-                  <span className="level-name">
-                    {level.name}
-                    {solvedSet.has(level.id) && <span className="solved-badge">SOLVED</span>}
-                  </span>
-                  <span className="level-desc">{level.description.slice(0, 60)}…</span>
-                </button>
+                {level.type === 'interlude' ? (
+                  <button
+                    className={`level-item interlude-item${solvedSet.has(level.id) ? ' read' : ''}`}
+                    onClick={() => onSelect(level)}
+                  >
+                    <span className="level-name">{level.name}</span>
+                  </button>
+                ) : (
+                  <button
+                    className={`level-item${solvedSet.has(level.id) ? ' solved' : ''}`}
+                    onClick={() => onSelect(level)}
+                  >
+                    <span className="level-name">
+                      {level.name}
+                      {solvedSet.has(level.id) && <span className="solved-badge">SOLVED</span>}
+                    </span>
+                    <span className="level-desc">{level.description.slice(0, 60)}…</span>
+                  </button>
+                )}
               </li>
             ))}
           </ul>
