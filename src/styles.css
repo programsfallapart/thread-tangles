@@ -628,64 +628,185 @@ button.btn-next:hover:not(:disabled) {
   line-height: 1.8;
 }
 
-/* ─── Level selector ─────────────────────────────────────────────────── */
-.level-list {
-  list-style: none;
+/* ─── World Map ──────────────────────────────────────────────────────── */
+.world-map {
+  display: grid;
+  grid-template-columns: 1fr 48px 1fr;
+  row-gap: 24px;
+  column-gap: 0;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 20px;
+  background-image: radial-gradient(circle, var(--grey-dim) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+}
+
+.island {
+  padding: 28px 32px;
+}
+
+.island-wide {
+  grid-column: 1 / -1;
+}
+
+.island-title {
+  font-family: var(--font-mono);
+  color: var(--cyan);
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.island-desc {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--grey);
+  margin-bottom: 28px;
+}
+
+.island-track {
+  display: flex;
+  align-items: flex-start;
+  padding: 0 12px;
+}
+
+.track-segment {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+.track-segment:first-child {
+  flex: 0 0 auto;
+}
+
+.map-trace {
+  flex: 1;
+  min-width: 32px;
+  height: 0;
+  border-top: 2px dashed var(--grey-dim);
+  margin-top: 10px;
+  align-self: flex-start;
+}
+
+.map-trace.completed {
+  border-top-style: solid;
+  border-top-color: var(--green);
+}
+
+.map-trace.dashed {
+  border-top-style: dotted;
+  border-top-color: var(--cyan-dim);
+}
+
+.map-trace.dashed.completed {
+  border-top-color: var(--green);
+}
+
+.node-group {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
 }
 
-.level-item {
-  font: inherit;
-  color: inherit;
-  text-align: left;
-  width: 100%;
-  border: var(--border);
-  background: var(--bg-panel);
-  padding: 14px 20px;
+.map-node {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: none;
+  border: none;
   cursor: pointer;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  font-size: 13px;
-  transition: border-color 0.15s, background 0.15s;
+  justify-content: center;
+  transition: transform 0.15s;
 }
 
-.level-item:hover {
-  border-color: var(--cyan);
-  background: var(--cyan);
-  color: #ffffff;
+.map-node:hover {
+  transform: scale(1.3);
 }
 
-.level-item:hover .level-name,
-.level-item:hover .level-desc {
-  color: #ffffff;
+.node-dot {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  background: var(--bg-panel);
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-.level-item.solved {
+.map-node.solved .node-dot {
+  background: var(--green);
   border-color: var(--green);
+  box-shadow: 0 0 8px var(--green);
 }
 
-.solved-badge {
+.map-node.interlude .node-dot {
+  border-radius: 0;
+  border-style: dashed;
+  border-color: var(--cyan-dim);
+  transform: rotate(45deg);
+  width: 12px;
+  height: 12px;
+  margin: 2px;
+}
+
+.map-node.interlude.solved .node-dot {
+  border-color: var(--green);
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.map-node:hover .node-dot {
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.node-label {
   font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 600;
-  color: var(--green);
-  border: 1px solid var(--green);
-  padding: 1px 6px;
-  margin-left: 10px;
-  letter-spacing: 1px;
-  vertical-align: middle;
+  font-size: 10px;
+  color: var(--white-dim);
+  letter-spacing: 0.5px;
+  margin-top: 8px;
+  white-space: nowrap;
+  text-align: center;
 }
 
-.level-item:hover .solved-badge {
-  color: #ffffff;
-  border-color: #ffffff;
+.map-node:hover ~ .node-label {
+  color: var(--cyan);
+}
+
+.node-tooltip {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 28px;
+  padding: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--white);
+  background: var(--bg-deep);
+  border: 1px solid var(--cyan-dim);
+  white-space: nowrap;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.node-group:hover .node-tooltip {
+  display: block;
 }
 
 .btn-reset-progress {
-  margin-top: 20px;
+  grid-column: 1 / -1;
+  justify-self: center;
   font: inherit;
   font-size: 11px;
   color: var(--grey);
@@ -701,15 +822,101 @@ button.btn-next:hover:not(:disabled) {
   border-color: var(--red);
 }
 
-.level-name {
-  font-family: var(--font-mono);
-  color: var(--amber);
-  letter-spacing: 1px;
+/* ─── Island connectors ──────────────────────────────────────────────── */
+.island-exit {
+  position: absolute;
+  top: 50%;
+  right: -21px;
+  bottom: -1px;
+  width: 20px;
+  border-top: 2px dashed var(--amber-dim);
+  border-right: 2px dashed var(--amber-dim);
 }
 
-.level-desc {
-  color: var(--grey);
-  font-size: 11px;
+.island-entry {
+  position: absolute;
+  top: -1px;
+  left: -21px;
+  bottom: 50%;
+  width: 20px;
+  border-bottom: 2px dashed var(--amber-dim);
+  border-left: 2px dashed var(--amber-dim);
+}
+
+.island-connector {
+  grid-column: 1 / -1;
+  height: 32px;
+  position: relative;
+  overflow: visible;
+  border-bottom: 2px dashed var(--amber-dim);
+  margin-left: -20px;
+  margin-right: -20px;
+}
+
+.island-connector::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -24px;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed var(--amber-dim);
+}
+
+.island-connector::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 100%;
+  height: 24px;
+  width: 0;
+  border-left: 2px dashed var(--amber-dim);
+}
+
+.island-bridge {
+  display: flex;
+  align-items: center;
+}
+
+.island-bridge::before {
+  content: '';
+  flex: 1;
+  border-top: 2px dashed var(--amber-dim);
+}
+
+@media (max-width: 640px) {
+  .world-map {
+    grid-template-columns: 1fr;
+  }
+  .island-wide {
+    grid-column: 1;
+  }
+  .island-connector {
+    height: 0;
+    border-bottom: none;
+  }
+  .island-connector::before {
+    right: auto;
+    left: 50%;
+    top: -24px;
+    bottom: -24px;
+  }
+  .island-connector::after {
+    display: none;
+  }
+  .island-bridge {
+    height: 0;
+    position: relative;
+    overflow: visible;
+  }
+  .island-bridge::before {
+    position: absolute;
+    left: 50%;
+    top: -24px;
+    bottom: -24px;
+    border-top: none;
+    border-left: 2px dashed var(--amber-dim);
+  }
 }
 
 /* ─── Blocking reason tooltip ────────────────────────────────────────── */
@@ -776,19 +983,3 @@ hr.trace {
   text-align: right;
 }
 
-.interlude-item {
-  border-style: dashed;
-  justify-content: center;
-}
-
-.interlude-item .level-name {
-  color: var(--cyan);
-}
-
-.interlude-item.read {
-  border-color: var(--green);
-}
-
-.interlude-item.read .level-name {
-  color: var(--green);
-}
