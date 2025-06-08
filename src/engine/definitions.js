@@ -20,7 +20,7 @@ export const createLevel = ({
   victoryText,
   threads,
   variables = [],
-}) => ({ id, name, description, briefing, victoryText, threads, variables });
+}) => ({ id, name, type: 'puzzle', description, briefing, victoryText, threads, variables });
 
 export const createInterlude = ({ id, name, title, body }) =>
   ({ id, name, title, body, type: 'interlude' });

@@ -126,7 +126,7 @@ body::before {
 .app-header {
   position: relative;
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 20px;
   padding: 18px 32px;
   border-bottom: none;

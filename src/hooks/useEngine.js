@@ -14,7 +14,7 @@ import {
 
 export function useEngine(level) {
   const levelModel = useMemo(
-    () => (level && !level.type ? createLevelModel(level) : null),
+    () => (level?.type === 'puzzle' ? createLevelModel(level) : null),
     [level]
   );
   const [session, dispatch] = useReducer(reduceEngineSession, undefined, createEmptyEngineSession);
