@@ -27,9 +27,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <button className="app-title" onClick={handleBack} aria-label="Back to level select">
+        <a className="app-title" href="/" onClick={(e) => { e.preventDefault(); handleBack(); }}>
           THREAD TANGLES
-        </button>
+        </a>
         <span className={`app-subtitle${level ? ' text-amber' : ''}`}>
           {level ? level.name : 'a concurrency puzzle game'}
         </span>

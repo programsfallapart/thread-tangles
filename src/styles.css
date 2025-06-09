@@ -140,10 +140,7 @@ body::before {
   font-weight: 400;
   letter-spacing: 6px;
   text-transform: uppercase;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+  text-decoration: none;
 }
 
 .app-subtitle {
