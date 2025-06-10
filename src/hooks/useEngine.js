@@ -39,23 +39,28 @@ export function useEngine(level) {
     dispatch({ type: EngineActionType.RESET, levelModel });
   }, [levelModel]);
 
-  const state = levelModel && session.present
-    ? getPublicState(levelModel, session.present)
-    : null;
-  const threadMetaById = levelModel && session.present
-    ? Object.fromEntries(
-      session.present.threads.map((threadState) => [
-        threadState.id,
-        {
-          actions: selectThreadActionAvailability(levelModel, session.present, threadState.id),
-          status: selectThreadStatus(levelModel, session.present, threadState.id),
-        },
-      ])
-    )
-    : null;
-  const victory = levelModel && session.present
-    ? checkVictoryState(levelModel, session.present)
-    : null;
+  const state = useMemo(
+    () => (levelModel && session.present ? getPublicState(levelModel, session.present) : null),
+    [levelModel, session.present]
+  );
+  const threadMetaById = useMemo(
+    () => (levelModel && session.present
+      ? Object.fromEntries(
+        session.present.threads.map((threadState) => [
+          threadState.id,
+          {
+            actions: selectThreadActionAvailability(levelModel, session.present, threadState.id),
+            status: selectThreadStatus(levelModel, session.present, threadState.id),
+          },
+        ])
+      )
+      : null),
+    [levelModel, session.present]
+  );
+  const victory = useMemo(
+    () => (levelModel && session.present ? checkVictoryState(levelModel, session.present) : null),
+    [levelModel, session.present]
+  );
 
   return { state, threadMetaById, victory, step, expand, undo, reset };
 }
