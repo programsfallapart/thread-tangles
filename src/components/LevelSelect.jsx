@@ -1,7 +1,6 @@
 import { Fragment } from 'react';
 
 export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) {
-  const isCompleted = (a, b) => solvedSet.has(a.id) && solvedSet.has(b.id);
 
   return (
     <div className="world-map">
@@ -19,7 +18,7 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
                 const solved = solvedSet.has(level.id);
                 const isInterlude = level.type === 'interlude';
                 const prev = chapter.levels[li - 1];
-                const traceCompleted = prev && isCompleted(prev, level);
+                const traceCompleted = prev && solvedSet.has(prev.id) && solvedSet.has(level.id);
 
                 return (
                   <div key={level.id} className="track-segment">

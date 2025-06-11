@@ -29,12 +29,7 @@ export function ThreadPanel({ thread, threadMeta, onStep, onExpand, victory }) {
           return (
             <li
               key={i}
-              className={[
-                'instruction-row',
-                isCurrent ? 'current' : '',
-                isPast && !isCurrent ? 'executed' : '',
-                instr.type === 'ProtectedRegion' ? 'protected-region' : '',
-              ].filter(Boolean).join(' ')}
+              className={`instruction-row${isCurrent ? ' current' : isPast ? ' executed' : ''}${instr.type === 'ProtectedRegion' ? ' protected-region' : ''}`}
             >
               <span
                 className="instruction-indent"
@@ -57,11 +52,7 @@ export function ThreadPanel({ thread, threadMeta, onStep, onExpand, victory }) {
                 return (
                   <li
                     key={si}
-                    className={[
-                      'sub-instruction-row',
-                      isCurrent ? 'current' : si < pc[1] ? 'executed' : '',
-                      isSubBlocked ? 'blocking' : '',
-                    ].filter(Boolean).join(' ')}
+                    className={`sub-instruction-row${isCurrent ? ' current' : si < pc[1] ? ' executed' : ''}${isSubBlocked ? ' blocking' : ''}`}
                   >
                     {sub.label}
                   </li>
