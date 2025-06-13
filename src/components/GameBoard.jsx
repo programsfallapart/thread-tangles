@@ -9,6 +9,7 @@ export function GameBoard({ level, state, threadMetaById, victory, step, expand,
 
   const handleUndo = useCallback(() => { onUndo(); setOutcomeOpen(true); }, [onUndo]);
   const handleReset = useCallback(() => { onReset(); setOutcomeOpen(true); }, [onReset]);
+  const handleClose = useCallback(() => setOutcomeOpen(false), []);
 
   return (
     <>
@@ -36,7 +37,7 @@ export function GameBoard({ level, state, threadMetaById, victory, step, expand,
           onReset={handleReset}
           onUndo={handleUndo}
           onNext={victory.type === 'win' ? onNext : null}
-          onClose={() => setOutcomeOpen(false)}
+          onClose={handleClose}
         />
       )}
     </>

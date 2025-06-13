@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { useNavigation, CAMPAIGN } from './hooks/useNavigation.js';
+import { useNavigation } from './hooks/useNavigation.js';
+import { CAMPAIGN } from './levels/campaign.js';
 import { useEngine } from './hooks/useEngine.js';
 import { useProgress } from './hooks/useProgress.js';
 import { useTheme } from './hooks/useTheme.js';

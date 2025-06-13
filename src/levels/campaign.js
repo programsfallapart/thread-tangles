@@ -1,0 +1,23 @@
+import { T1, T2, T3, T4 } from './tutorial.js';
+import { U1 } from './unsync.js';
+import { L1, L2, L3 } from './locks.js';
+
+export const CAMPAIGN = [
+  {
+    name: '1 — Torn Operations',
+    description: 'Learn to schedule threads and exploit non-atomic operations.',
+    levels: [T1, T2, T3, T4],
+  },
+  {
+    name: '2 — Temporary Ordering',
+    description: 'Algorithms that almost work. Find the interleaving that breaks them.',
+    levels: [U1],
+  },
+  {
+    name: '3 — Locks & Deadlocks',
+    description: 'Mutual exclusion protects data. But who protects the locks?',
+    levels: [L1, L2, L3],
+  },
+];
+
+export const ALL_LEVELS = CAMPAIGN.flatMap((ch) => ch.levels);
