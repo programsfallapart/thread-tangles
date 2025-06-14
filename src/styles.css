@@ -694,14 +694,6 @@ button.btn-next:hover:not(:disabled) {
   border-top-color: var(--green);
 }
 
-.map-trace.dashed {
-  border-top-style: dotted;
-  border-top-color: var(--cyan-dim);
-}
-
-.map-trace.dashed.completed {
-  border-top-color: var(--green);
-}
 
 .node-group {
   position: relative;

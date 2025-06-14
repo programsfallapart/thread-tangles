@@ -24,7 +24,7 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
                   <div key={level.id} className="track-segment">
                     {li > 0 && (
                       <span
-                        className={`map-trace${traceCompleted ? ' completed' : ''}${isInterlude ? ' dashed' : ''}`}
+                        className={`map-trace${traceCompleted ? ' completed' : ''}`}
                       />
                     )}
                     <div className="node-group">
