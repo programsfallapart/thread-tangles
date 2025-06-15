@@ -11,7 +11,7 @@ export const T1 = createLevel({
   description: 'Two threads share a counter, one handler protocol',
   briefing: `Threads run concurrently. On one core the OS time-slices them. On multiple cores they run in true parallel, but only one thread can access a memory address at a time. Either way, the order is unpredictable.
 
-In this game, you play the scheduler. Each \`Step\` button advances one thread by one instruction. The sequence you choose is called an interleaving:
+In this game, you play the scheduler. Each [Step] button advances one thread by one instruction. The sequence you choose is called an interleaving:
 
   T1: ──■─────■──■──     ■ = one step
   T2: ─────■────────■─
@@ -27,9 +27,9 @@ Each thread:
 
 Try stepping both threads normally. Only one ever sees 5. The other overshoots.
 
-Now try something different. \`Inc\` is not atomic. Click \`Expand\` to reveal the two-step read-then-write hiding inside. If two threads both read before either writes, they compute the same new value. One increment is lost, a phantom tick.
+Now try something different. The operation \`++\` is not atomic. Click [Expand] to reveal the two-step read-then-write hiding inside. If two threads both read before either writes, they compute the same new value. One increment is lost, a phantom tick.
 
-Your mission: Make both handlers respond to the same threshold crossing.`,
+**Your mission:** Make both handlers respond to the same threshold crossing.`,
   victoryText: 'A phantom tick collapsed two increments into one. Both handlers saw errors == 5 and fired simultaneously.',
   threads: [
     Thread('Thread A', autoIndent([

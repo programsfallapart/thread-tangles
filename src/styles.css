@@ -7,19 +7,19 @@
 
 :root {
   --bg:         #0d1219;
-  --bg-panel:   #151d28;
+  --bg-panel:   #1a2535;
   --bg-deep:    #080c12;
   --cyan:       #56d4c8;
-  --cyan-dim:   #2a8f85;
+  --cyan-dim:   #38a89c;
   --amber:      #ffc145;
-  --amber-dim:  #b8862e;
+  --amber-dim:  #c9963a;
   --red:        #ef5f5f;
-  --red-dim:    #8a2828;
+  --red-dim:    #a03333;
   --green:      #52c97e;
   --white:      #dce4ec;
-  --white-dim:  #7a8a9a;
-  --grey:       #546474;
-  --grey-dim:   #2d3d4d;
+  --white-dim:  #8d9dac;
+  --grey:       #6e8090;
+  --grey-dim:   #3a4d5e;
   --font-title: 'Share Tech Mono', monospace;
   --font-mono:  'JetBrains Mono', monospace;
   --border:     1px solid var(--grey-dim);
@@ -515,6 +515,22 @@ button.btn-next:hover:not(:disabled) {
   border: 1px dashed var(--amber-dim);
 }
 
+.briefing-btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--cyan);
+  background: rgba(56, 168, 156, 0.08);
+  padding: 1px 5px;
+  border: 1px solid var(--cyan-dim);
+}
+
+.briefing-emphasis {
+  color: var(--white);
+  text-decoration: underline;
+  text-decoration-color: var(--cyan-dim);
+  text-underline-offset: 3px;
+}
+
 /* ─── Shared memory bar ──────────────────────────────────────────────── */
 .vars-bar {
   display: flex;
@@ -649,7 +665,7 @@ button.btn-next:hover:not(:disabled) {
 
 .island-title {
   font-family: var(--font-mono);
-  color: var(--cyan);
+  color: var(--white);
   font-size: 13px;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -760,7 +776,7 @@ button.btn-next:hover:not(:disabled) {
 .node-label {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--white-dim);
+  color: var(--white);
   letter-spacing: 0.5px;
   margin-top: 8px;
   white-space: nowrap;
