@@ -2,14 +2,14 @@ import { createLevel, createInterlude, Thread, autoIndent, intVar, objVar } from
 import { V, Lit, Add, Eq, Neq, Gte, And } from '../engine/expressions.js';
 import {
   Assign, Create, Inc, If, EndIf, While, EndWhile,
-  Flavor, Failure, Loop, EndLoop, ProtectedRegion,
+  Flavor, Failure, ProtectedRegion,
 } from '../engine/instructions.js';
 
 export const T1 = createLevel({
   id: '1.1',
   name: '1.1 · Phantom Tick',
   description: 'Two threads share a counter, one handler protocol',
-  briefing: `Threads run concurrently. On one core the OS time-slices them. On multiple cores they run in true parallel, but only one thread can access a memory address at a time. Either way, the order is unpredictable.
+  briefing: `Threads run concurrently. On one core the OS time-slices them; on multiple cores they truly run in parallel. Either way, operations like \`x = x + 1\` aren't atomic — they break into multiple memory steps that can overlap across threads, and that's where bugs hide.
 
 In this game, you play the scheduler. Each [Step] button advances one thread by one instruction. The sequence you choose is called an interleaving:
 
@@ -17,40 +17,32 @@ In this game, you play the scheduler. Each [Step] button advances one thread by 
   T2: ─────■────────■─
 time: ──────────────────→
 
-Two error-handler threads share an \`errors\` counter. Both fire when \`errors\` hits 5. The protocol: exactly one handler should respond per threshold crossing.
+Two error-handler threads share an \`errors\` counter (starting at 4). Both fire when \`errors\` hits 5. The protocol: exactly one handler should respond per threshold crossing.
 
-Each thread:
+Each thread increments \`errors\`, then checks if \`errors == 5\`. If yes, it enters the recovery handler.
 
-  1. Increments \`errors\`
-  2. Checks if \`errors == 5\`
-  3. If yes, enters the recovery handler
+Try stepping both threads normally. One sees 5, the other overshoots to 6. You can't make both see 5 this way.
 
-Try stepping both threads normally. Only one ever sees 5. The other overshoots.
-
-Now try something different. The operation \`++\` is not atomic. Click [Expand] to reveal the two-step read-then-write hiding inside. If two threads both read before either writes, they compute the same new value. One increment is lost, a phantom tick.
+Now try something different. The operation \`++\` is not atomic. Click [Expand] to reveal the two-step read-then-write hiding inside. If both threads read before either writes, they compute the same new value. One increment is lost — a phantom tick.
 
 **Your mission:** Make both handlers respond to the same threshold crossing.`,
   victoryText: 'A phantom tick collapsed two increments into one. Both handlers saw errors == 5 and fired simultaneously.',
   threads: [
     Thread('Thread A', autoIndent([
-      Loop('cycle'),
       Inc('errors'),
       If(Eq(V('errors'), Lit(5)), 'fire'),
       ProtectedRegion(),
       EndIf('fire'),
-      EndLoop('cycle'),
     ])),
     Thread('Thread B', autoIndent([
-      Loop('cycle'),
       Inc('errors'),
       If(Eq(V('errors'), Lit(5)), 'fire'),
       ProtectedRegion(),
       EndIf('fire'),
-      EndLoop('cycle'),
     ])),
   ],
   variables: [
-    intVar('errors', 0),
+    intVar('errors', 4),
   ],
 });
 
@@ -60,7 +52,7 @@ export const T2 = createLevel({
   description: 'Two threads, one lazy init, zero protection',
   briefing: `The program is supposed to create a shared singleton. It checks if \`instance\` is null, then creates a \`new Instance()\`. A \`created\` counter tracks how many objects were actually allocated. If it reaches 2, the system raises an error.
 
-Your mission: Trigger the double initialization.`,
+**Your mission:** Trigger the double initialization.`,
   victoryText: 'Both threads saw instance == null before either could write it. Checking a variable and acting on the result are two separate steps — anything can happen in between.',
   threads: [
     Thread('Thread A', autoIndent([
