@@ -96,8 +96,8 @@ A verifier thread spins until the cache is populated, then checks: does \`lastOu
 
 The programmer assumes each service writes both variables together. But there is no atomic "write both" operation. If two services interleave their writes, the cache can hold one service's input paired with the other's output.
 
-Make the verifier observe an inconsistent cache.`,
-  victoryText: 'The cache held one thread\'s input paired with another thread\'s output. Two variables that form an invariant must be updated atomically. Without that, any reader between the two writes sees a state that should never exist.',
+**Your mission:** Make the verifier observe an inconsistent cache.`,
+  victoryText: 'The cache held one thread\'s input paired with another thread\'s output. Two variables that form an invariant must be updated atomically. Without that, interleaved writes produce a state that should never exist.',
   threads: [
     Thread('Thread A', autoIndent([
       Assign('lastInput', Lit(6)),
@@ -142,7 +142,7 @@ The gap was hiding in three different places:
   Between a condition and its action. \`if (instance == null)\` and \`instance = new Instance()\` are two steps. Both threads can pass the check before either acts on it.
 
   1.3 Stale Cache
-  Between two related writes. \`lastInput\` and \`lastOutput\` form a pair, but updating them is two separate operations. A reader between the writes sees a state that was never intended.
+  Between two related writes. \`lastInput\` and \`lastOutput\` form a pair, but updating them is two separate operations. When writers interleave, the final state is a combination that no single writer produced.
 
 The fix for all three is the same idea: make the compound operation atomic. The next chapters explore the tools that do this, and what happens when those tools are used incorrectly.`,
 });
