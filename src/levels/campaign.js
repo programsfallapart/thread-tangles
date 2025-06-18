@@ -9,14 +9,14 @@ export const CAMPAIGN = [
     levels: [T1, T2, T3, T4],
   },
   {
-    name: '2 — Temporary Ordering',
-    description: 'Algorithms that almost work. Find the interleaving that breaks them.',
-    levels: [U1],
-  },
-  {
-    name: '3 — Locks & Deadlocks',
+    name: '2 — Locks & Deadlocks',
     description: 'Mutual exclusion protects data. But who protects the locks?',
     levels: [L1, L2, L3],
+  },
+  {
+    name: '3 — Temporary Ordering',
+    description: 'Algorithms that almost work. Find the interleaving that breaks them.',
+    levels: [U1],
   },
 ];
 

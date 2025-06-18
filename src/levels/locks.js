@@ -6,8 +6,8 @@ import {
 } from '../engine/instructions.js';
 
 export const L1 = createLevel({
-  id: '3.1',
-  name: '3.1 · Smoke and Mirrors',
+  id: '2.1',
+  name: '2.1 · Smoke and Mirrors',
   description: 'A lock ensures mutual exclusion, but not logical correctness.',
   briefing:
 `A lock (mutex) protects code from simultaneous access. At any moment, a lock is either free or held by exactly one thread.
@@ -20,7 +20,7 @@ Both threads lock the same \`mtx\`. Thread 1 increments both \`x\` and \`y\`, th
 
 The lock guarantees no two threads run inside at the same time. But it cannot enforce what each thread does with the shared data. Thread 1 assumes \`x == y\` always holds, because it always increments both together. Thread 2 only increments \`x\`, silently breaking that assumption between lock cycles.
 
-Your mission: make Thread 1 observe \`x != y\`.`,
+**Your mission:** make Thread 1 observe \`x != y\`.`,
   victoryText: 'Bug reproduced. The lock prevented simultaneous access, but Thread 2 broke the invariant Thread 1 relied on. Mutual exclusion does not guarantee correctness.',
   threads: [
     Thread('Thread 1', autoIndent([
@@ -52,8 +52,8 @@ Your mission: make Thread 1 observe \`x != y\`.`,
 });
 
 export const L2 = createLevel({
-  id: '3.2',
-  name: '3.2 · Locked Gates',
+  id: '2.2',
+  name: '2.2 · Locked Gates',
   description: 'Two locks, opposite order, total standstill.',
   briefing:
 `A deadlock occurs when every thread is blocked, each waiting for a lock held by another. No thread can make progress. The program freezes forever.
@@ -98,8 +98,8 @@ Your mission: cause the deadlock.`,
 });
 
 export const L3 = createLevel({
-  id: '3.3',
-  name: '3.3 · The Hidden Path',
+  id: '2.3',
+  name: '2.3 · The Hidden Path',
   description: 'A fallback path hides a deadly lock ordering.',
   briefing:
 `Thread 1 uses \`tryLock\` to attempt \`lockA\`. If it succeeds, it acquires \`lockB\` next, the same order Thread 2 uses. Safe.
