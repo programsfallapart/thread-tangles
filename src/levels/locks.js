@@ -7,7 +7,7 @@ import {
 
 export const L1 = createLevel({
   id: '2.1',
-  name: '2.1 · Smoke and Mirrors',
+  name: '2.1 · Broken Promise',
   description: 'A lock ensures mutual exclusion, but not logical correctness.',
   briefing:
 `A lock (mutex) protects code from simultaneous access. At any moment, a lock is either free or held by exactly one thread.
@@ -64,7 +64,7 @@ Thread 1 tries to acquire \`lockA\` first, then \`lockB\`. Thread 2 acquires the
 
 If both threads each hold one lock and need the other, neither can proceed.
 
-Your mission: cause the deadlock.`,
+**Your mission:** reproduce the deadlock.`,
   victoryText: 'Deadlock confirmed. Opposite lock ordering is the classic recipe: thread 1 holds lockA and wants lockB, thread 2 holds lockB and wants lockA. Both wait forever.',
   threads: [
     Thread('Thread 1', autoIndent([
@@ -110,7 +110,7 @@ Thread 2 always acquires \`lockA\` first, then \`lockB\`. Under normal condition
 
 But if Thread 2 already holds \`lockA\` when Thread 1 arrives, the \`tryLock\` fails. Thread 1 takes the hidden path, and now the two threads acquire locks in opposite order.
 
-Your mission: force Thread 1 into the else branch and cause the deadlock.`,
+**Your mission:** force Thread 1 into the else branch and cause the deadlock.`,
   victoryText: 'The safe path and the fallback path used opposite lock orderings. Under contention, the fallback fired and deadlock followed.',
   threads: [
     Thread('Thread 1', autoIndent([
