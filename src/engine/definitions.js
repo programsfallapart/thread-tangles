@@ -52,6 +52,19 @@ export const lockVar = (name) => ({
   lockCount: 0,
 });
 
+export const queueVar = (name, typeName, initialCount) => ({
+  name,
+  kind: 'queue',
+  typeName,
+  value: initialCount,
+});
+
+export const listVar = (name, initialSize) => ({
+  name,
+  kind: 'list',
+  value: initialSize,
+});
+
 export const displayVar = (v) => {
   switch (v.kind) {
     case 'bool':
@@ -65,6 +78,10 @@ export const displayVar = (v) => {
       return v.lockCount > 1
         ? `[locked: thread ${v.lastLockedByThread + 1}, depth ${v.lockCount}]`
         : `[locked: thread ${v.lastLockedByThread + 1}]`;
+    case 'queue':
+      return `[items: ${v.value}]`;
+    case 'list':
+      return `[size: ${v.value}]`;
     default:
       return String(v.value);
   }

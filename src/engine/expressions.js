@@ -74,3 +74,17 @@ export const And = (left, right) => ({
   label: `${left.label} && ${right.label}`,
   evaluate: (threadState, memoryVars) => left.evaluate(threadState, memoryVars) && right.evaluate(threadState, memoryVars),
 });
+
+export const QueueNotEmpty = (queueName) => ({
+  exprType: 'variable',
+  name: queueName,
+  label: `${queueName}.notEmpty()`,
+  evaluate: (_threadState, memoryVars) => memoryVars[queueName].value > 0,
+});
+
+export const ListSize = (listName) => ({
+  exprType: 'variable',
+  name: listName,
+  label: `${listName}.size()`,
+  evaluate: (_threadState, memoryVars) => memoryVars[listName].value,
+});

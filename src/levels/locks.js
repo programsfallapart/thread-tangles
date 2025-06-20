@@ -1,8 +1,8 @@
-import { createLevel, Thread, autoIndent, lockVar, intVar, boolVar } from '../engine/definitions.js';
-import { V, Lit, Neq, Add } from '../engine/expressions.js';
+import { createLevel, Thread, autoIndent, lockVar, intVar, boolVar, listVar } from '../engine/definitions.js';
+import { V, Lit, Neq, Add, Sub, ListSize } from '../engine/expressions.js';
 import {
   Loop, EndLoop, ProtectedRegion, If, EndIf,
-  Else, Failure, Assign, IfTryLock, Lock, Unlock,
+  Else, Failure, Assign, ListGet, ListRemoveLast, IfTryLock, Lock, Unlock,
 } from '../engine/instructions.js';
 
 export const L1 = createLevel({
@@ -53,7 +53,33 @@ The lock guarantees no two threads run inside at the same time. But it cannot en
 
 export const L2 = createLevel({
   id: '2.2',
-  name: '2.2 · Locked Gates',
+  name: '2.2 · Safe Parts',
+  description: 'Thread-safe parts do not make a thread-safe whole.',
+  briefing:
+`A thread-safe collection uses an internal lock so that each method (e.g. \`size()\`, \`get()\`, \`removeLast()\`) executes atomically. Even if two threads call methods at the same time, one will block until the other finishes. No single method call can be disrupted.
+
+But the lock only protects *one method call at a time*. Thread A uses two calls to implement \`getLast\`: first \`size()\` to compute the last index, then \`get(idx)\` to access it. Between those two calls, the lock is released.
+
+**Your mission:** Make \`list.get(idx)\` throw an out-of-bounds exception.`,
+  victoryText: 'The index was computed from a size that changed before the access. Each method was thread-safe; the compound was not. A "thread-safe collection" does not protect multi-step operations.',
+  threads: [
+    Thread('Thread A (getLast)', autoIndent([
+      Assign('idx', Sub(ListSize('list'), Lit(1))),
+      ListGet('list', 'idx'),
+    ])),
+    Thread('Thread B (deleteLast)', autoIndent([
+      ListRemoveLast('list'),
+    ])),
+  ],
+  variables: [
+    listVar('list', 3),
+    intVar('idx', 0),
+  ],
+});
+
+export const L3 = createLevel({
+  id: '2.3',
+  name: '2.3 · Locked Gates',
   description: 'Two locks, opposite order, total standstill.',
   briefing:
 `A deadlock occurs when every thread is blocked, each waiting for a lock held by another. No thread can make progress. The program freezes forever.
@@ -97,9 +123,9 @@ If both threads each hold one lock and need the other, neither can proceed.
   ],
 });
 
-export const L3 = createLevel({
-  id: '2.3',
-  name: '2.3 · The Hidden Path',
+export const L4 = createLevel({
+  id: '2.4',
+  name: '2.4 · The Hidden Path',
   description: 'A fallback path hides a deadly lock ordering.',
   briefing:
 `Thread 1 uses \`tryLock\` to attempt \`lockA\`. If it succeeds, it acquires \`lockB\` next, the same order Thread 2 uses. Safe.

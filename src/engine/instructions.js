@@ -289,6 +289,53 @@ export const Unlock = (lockName) => ({
   },
 });
 
+export const ListGet = (listName, indexVarName) => ({
+  type: 'ListGet',
+  listName,
+  indexVarName,
+  label: `${listName}.get(${indexVarName});`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars, _prog, ctx) => {
+    const idx = memoryVars[indexVarName].value;
+    const size = memoryVars[listName].value;
+    if (idx < 0 || idx >= size) {
+      ctx.setOutcome('win', `IndexOutOfBoundsException: index ${idx} is out of bounds (size ${size}).`);
+      return;
+    }
+    advance(threadState);
+  },
+});
+
+export const ListRemoveLast = (listName) => ({
+  type: 'ListRemoveLast',
+  listName,
+  label: `${listName}.removeLast();`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars) => {
+    memoryVars[listName].value--;
+    advance(threadState);
+  },
+});
+
+export const Dequeue = (queueName) => ({
+  type: 'Dequeue',
+  queueName,
+  label: `${queueName}.dequeue();`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars, _prog, ctx) => {
+    const q = memoryVars[queueName];
+    if (q.value <= 0) {
+      ctx.setOutcome('win', `InvalidOperationException: dequeue from empty ${queueName}.`);
+      return;
+    }
+    q.value--;
+    advance(threadState);
+  },
+});
+
 export const IfTryLock = (lockName, name) => ({
   type: 'IfTryLock',
   name,
