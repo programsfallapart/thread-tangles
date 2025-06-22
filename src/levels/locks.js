@@ -125,7 +125,50 @@ If both threads each hold one lock and need the other, neither can proceed.
 
 export const L4 = createLevel({
   id: '2.4',
-  name: '2.4 · The Hidden Path',
+  name: '2.4 · The Transfer',
+  description: 'Same function, reversed arguments, hidden deadlock.',
+  briefing:
+`Both threads run the same \`transfer(from, to)\` function: lock the source account, withdraw, lock the destination account, deposit, unlock both.
+
+Thread 1 transfers from A to B. Thread 2 transfers from B to A. The function is identical, only the arguments are swapped. But swapping the arguments reverses the lock ordering.
+
+**Your mission:** cause a deadlock.`,
+  victoryText: 'The deadlock was not in the code — the function was correct. It was in the data: reversed arguments produced reversed lock ordering. Dynamic lock-ordering deadlocks hide inside symmetric operations.',
+  threads: [
+    Thread('Thread 1 (Transfer A\u2192B)', autoIndent([
+      Loop('run'),
+      Lock('acctA'),
+      Assign('balA', Sub(V('balA'), Lit(100))),
+      Lock('acctB'),
+      Assign('balB', Add(V('balB'), Lit(100))),
+      ProtectedRegion(),
+      Unlock('acctB'),
+      Unlock('acctA'),
+      EndLoop('run'),
+    ])),
+    Thread('Thread 2 (Transfer B\u2192A)', autoIndent([
+      Loop('run'),
+      Lock('acctB'),
+      Assign('balB', Sub(V('balB'), Lit(100))),
+      Lock('acctA'),
+      Assign('balA', Add(V('balA'), Lit(100))),
+      ProtectedRegion(),
+      Unlock('acctA'),
+      Unlock('acctB'),
+      EndLoop('run'),
+    ])),
+  ],
+  variables: [
+    lockVar('acctA'),
+    lockVar('acctB'),
+    intVar('balA', 1000),
+    intVar('balB', 1000),
+  ],
+});
+
+export const L5 = createLevel({
+  id: '2.5',
+  name: '2.5 · The Hidden Path',
   description: 'A fallback path hides a deadly lock ordering.',
   briefing:
 `Thread 1 uses \`tryLock\` to attempt \`lockA\`. If it succeeds, it acquires \`lockB\` next, the same order Thread 2 uses. Safe.
