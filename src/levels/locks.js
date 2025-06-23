@@ -2,7 +2,7 @@ import { createLevel, Thread, autoIndent, lockVar, intVar, boolVar, listVar } fr
 import { V, Lit, Neq, Add, Sub, ListSize } from '../engine/expressions.js';
 import {
   Loop, EndLoop, ProtectedRegion, If, EndIf,
-  Else, Failure, Assign, ListGet, ListRemoveLast, IfTryLock, Lock, Unlock,
+  Else, Failure, Assign, ListGet, ListRemoveLast, IfTryLock, Lock, Unlock, AlienCall,
 } from '../engine/instructions.js';
 
 export const L1 = createLevel({
@@ -211,5 +211,42 @@ But if Thread 2 already holds \`lockA\` when Thread 1 arrives, the \`tryLock\` f
   variables: [
     lockVar('lockA'),
     lockVar('lockB'),
+  ],
+});
+
+export const L6 = createLevel({
+  id: '2.6',
+  name: '2.6 \u00b7 Alien Call',
+  description: 'Two objects, each correctly locked, deadlock through cross-calls.',
+  briefing:
+`A multiplayer game with two objects: a Player and a Leaderboard. Each object has its own lock to protect its data.
+
+Thread 1 runs \`player.winRound()\`: it locks the Player, updates the score, then calls a method on the Leaderboard.
+
+Thread 2 runs \`board.render()\`: it locks the Board, then calls a method on the Player.
+
+Each method locks only its own object. Each thread shows only one lock. Looks safe.
+
+But those cross-object calls are not just simple lines. They belong to the *other* object. What does that other object do internally?
+
+**Your mission:** cause a deadlock.`,
+  victoryText: 'Each object locked itself correctly. The deadlock was invisible from either side — it only appeared in the cross-object calls. These are "alien calls": method invocations whose locking behavior is opaque to the caller.',
+  threads: [
+    Thread('Thread 1 (Player.winRound)', autoIndent([
+      Lock('player'),
+      Assign('score', Add(V('score'), Lit(100))),
+      AlienCall('board.update(this)', 'board', 'rankings.sort()'),
+      Unlock('player'),
+    ])),
+    Thread('Thread 2 (Board.render)', autoIndent([
+      Lock('board'),
+      AlienCall('player.getScore()', 'player', 's = player.score'),
+      Unlock('board'),
+    ])),
+  ],
+  variables: [
+    lockVar('player'),
+    lockVar('board'),
+    intVar('score', 0),
   ],
 });

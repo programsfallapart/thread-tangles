@@ -234,7 +234,15 @@ export const AtomicInc = (varName) => ({
   },
 });
 
-const tryAcquireLock = (threadState, memoryVars, lockName) => {
+const releaseLock = (memoryVars, lockName) => {
+  const m = memoryVars[lockName];
+  m.lockCount--;
+  if (m.lockCount <= 0) {
+    m.lastLockedByThread = null;
+  }
+};
+
+export const tryAcquireLock = (threadState, memoryVars, lockName) => {
   const lock = memoryVars[lockName];
   if (!lock) return false;
 
@@ -281,10 +289,7 @@ export const Unlock = (lockName) => ({
       advance(threadState);
       return;
     }
-    m.lockCount--;
-    if (m.lockCount <= 0) {
-      m.lastLockedByThread = null;
-    }
+    releaseLock(memoryVars, lockName);
     advance(threadState);
   },
 });
@@ -350,6 +355,54 @@ export const IfTryLock = (lockName, name) => ({
       const jumpTarget = getJumpTarget(compiledProgram, 'falseJump', threadState.pc[0], 'IfTryLock', name);
       jumpTo(threadState, jumpTarget);
     }
+  },
+});
+
+export const AlienCall = (text, lockName, bodyLabel) => ({
+  type: 'AlienCall',
+  lockName,
+  label: `${text};`,
+  expandable: true,
+  isBlocking: (threadState, memoryVars) => {
+    const m = memoryVars[lockName];
+    if (m.lastLockedByThread !== null && m.lastLockedByThread !== threadState.id) {
+      return `Waiting for lock inside ${text}.`;
+    }
+    return false;
+  },
+  expand: () => [
+    {
+      label: `lock(${lockName});`,
+      isBlocking: (threadState, memoryVars) => {
+        const m = memoryVars[lockName];
+        if (m.lastLockedByThread !== null && m.lastLockedByThread !== threadState.id) {
+          return `Waiting for thread ${m.lastLockedByThread + 1} to unlock ${lockName}.`;
+        }
+        return false;
+      },
+      exec: (threadState, memoryVars) => {
+        tryAcquireLock(threadState, memoryVars, lockName);
+        advance(threadState);
+      },
+    },
+    {
+      label: bodyLabel,
+      isBlocking: null,
+      exec: (threadState) => { advance(threadState); },
+    },
+    {
+      label: `unlock(${lockName});`,
+      isBlocking: null,
+      exec: (threadState, memoryVars) => {
+        releaseLock(memoryVars, lockName);
+        advance(threadState);
+      },
+    },
+  ],
+  exec: (threadState, memoryVars) => {
+    tryAcquireLock(threadState, memoryVars, lockName);
+    releaseLock(memoryVars, lockName);
+    advance(threadState);
   },
 });
 
