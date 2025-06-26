@@ -647,7 +647,7 @@ button.btn-next:hover:not(:disabled) {
   grid-template-columns: 1fr 48px 1fr;
   row-gap: 24px;
   column-gap: 0;
-  max-width: 820px;
+  max-width: 1060px;
   margin: 0 auto;
   padding: 20px;
   background-image: radial-gradient(circle, var(--grey-dim) 1px, transparent 1px);
@@ -679,44 +679,50 @@ button.btn-next:hover:not(:disabled) {
   margin-bottom: 28px;
 }
 
-.island-track {
-  display: flex;
-  align-items: flex-start;
+.island-snake {
+  --snake-row-gap: 48px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: var(--snake-row-gap);
   padding: 0 12px;
 }
 
-.track-segment {
-  display: flex;
-  align-items: flex-start;
-  flex: 1;
-  min-width: 0;
-}
-
-.track-segment:first-child {
-  flex: 0 0 auto;
-}
-
-.map-trace {
-  flex: 1;
-  min-width: 32px;
-  height: 0;
-  border-top: 2px dashed var(--grey-dim);
-  margin-top: 10px;
-  align-self: flex-start;
-}
-
-.map-trace.completed {
-  border-top-style: solid;
-  border-top-color: var(--green);
-}
-
-
-.node-group {
+.snake-node {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  flex-shrink: 0;
+  padding: 0 6px;
+  z-index: 1;
+}
+
+.snake-trace-h {
+  height: 0;
+  border-top: 2px dashed var(--grey-dim);
+  margin-top: 10px;
+  margin-left: 25%;
+  margin-right: 25%;
+  align-self: start;
+}
+
+.snake-trace-h.completed {
+  border-top-style: solid;
+  border-top-color: var(--green);
+}
+
+.snake-node.has-turn::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  height: calc(100% + var(--snake-row-gap));
+  border-left: 2px dashed var(--grey-dim);
+  z-index: -1;
+}
+
+.snake-node.turn-done::after {
+  border-left-style: solid;
+  border-left-color: var(--green);
 }
 
 .map-node {
@@ -779,8 +785,9 @@ button.btn-next:hover:not(:disabled) {
   color: var(--white);
   letter-spacing: 0.5px;
   margin-top: 8px;
-  white-space: nowrap;
   text-align: center;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .map-node:hover ~ .node-label {
@@ -805,7 +812,7 @@ button.btn-next:hover:not(:disabled) {
   pointer-events: none;
 }
 
-.node-group:hover .node-tooltip {
+.snake-node:hover .node-tooltip {
   display: block;
 }
 
@@ -895,6 +902,10 @@ button.btn-next:hover:not(:disabled) {
   }
   .island-wide {
     grid-column: 1;
+  }
+  .island-exit,
+  .island-entry {
+    display: none;
   }
   .island-connector {
     height: 0;
