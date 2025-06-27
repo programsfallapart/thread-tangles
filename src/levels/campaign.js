@@ -1,6 +1,6 @@
 import { T1, T2, T3, T4 } from './tutorial.js';
 import { U1 } from './unsync.js';
-import { L1, L2, L3, L4, L5, L6 } from './locks.js';
+import { L1, L2, L3, L4, L5, L6, L7 } from './locks.js';
 
 export const CAMPAIGN = [
   {
@@ -11,7 +11,7 @@ export const CAMPAIGN = [
   {
     name: '2 — Locks & Deadlocks',
     description: 'Mutual exclusion protects data. But who protects the locks?',
-    levels: [L1, L2, L3, L4, L5, L6],
+    levels: [L1, L2, L3, L4, L5, L6, L7],
   },
   {
     name: '3 — Temporary Ordering',

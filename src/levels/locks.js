@@ -1,4 +1,4 @@
-import { createLevel, Thread, autoIndent, lockVar, intVar, boolVar, listVar } from '../engine/definitions.js';
+import { createLevel, createInterlude, Thread, autoIndent, lockVar, intVar, boolVar, listVar } from '../engine/definitions.js';
 import { V, Lit, Neq, Add, Sub, ListSize } from '../engine/expressions.js';
 import {
   Loop, EndLoop, ProtectedRegion, If, EndIf,
@@ -249,4 +249,31 @@ But those cross-object calls are not just simple lines. They belong to the *othe
     lockVar('board'),
     intVar('score', 0),
   ],
+});
+
+export const L7 = createInterlude({
+  id: '2.i',
+  name: 'Locks & Deadlocks Overview',
+  title: 'Chapter 2: Locks & Deadlocks',
+  body: `A lock guarantees mutual exclusion: only one thread inside at a time. Every level in this chapter used locks correctly in isolation. The bugs were somewhere else.
+
+  2.1 Broken Promise
+  The lock prevented simultaneous access, but it could not enforce what each thread did with the data. Thread 2 broke an invariant Thread 1 relied on. Mutual exclusion is not logical correctness.
+
+  2.2 Safe Parts
+  Each method on the collection was individually thread-safe. But \`getLast\` needed two calls: \`size()\` then \`get(idx)\`. The lock was released between them, and the world changed. Thread-safe parts do not compose into a thread-safe whole.
+
+  2.3 Locked Gates
+  Two threads, two locks, opposite order. Each held one lock and needed the other. Neither could proceed. Classic deadlock from inconsistent lock ordering.
+
+  2.4 The Transfer
+  The same \`transfer(from, to)\` function, but with reversed arguments. Swapping the arguments swapped the lock order. The deadlock was not in the code, it was in the data.
+
+  2.5 The Hidden Path
+  The safe path and the fallback path used opposite lock orderings. Under normal conditions the safe path ran. Under contention, \`tryLock\` failed, the fallback fired, and the ordering reversed.
+
+  2.6 Alien Call
+  Each object locked only its own state. Each thread showed only one lock. But cross-object method calls hid a second lock acquisition inside. The deadlock was invisible from either side. It only appeared when you expanded the alien calls.
+
+The pattern: locks solve the problem from Chapter 1, but introduce a new class of bugs. Deadlocks hide in lock ordering, in data, in fallback paths, and inside opaque method calls.`,
 });

@@ -760,11 +760,11 @@ button.btn-next:hover:not(:disabled) {
 
 .map-node.interlude .node-dot {
   border-radius: 0;
-  border-style: dashed;
+  border-style: solid;
   border-color: var(--cyan-dim);
   transform: rotate(45deg);
-  width: 12px;
-  height: 12px;
+  width: 16px;
+  height: 16px;
   margin: 2px;
 }
 
