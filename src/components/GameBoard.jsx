@@ -34,6 +34,7 @@ export function GameBoard({ level, state, threadMetaById, victory, step, expand,
       {victory && outcomeOpen && (
         <Outcome
           outcome={victory}
+          victoryText={victory.type === 'win' ? level.victoryText : null}
           onReset={handleReset}
           onUndo={handleUndo}
           onNext={victory.type === 'win' ? onNext : null}

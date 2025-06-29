@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback } from 'react';
 
-export function Outcome({ outcome, onReset, onUndo, onNext, onClose }) {
+export function Outcome({ outcome, victoryText, onReset, onUndo, onNext, onClose }) {
   const dialogRef = useRef(null);
   const closeRef = useRef(null);
 
@@ -50,6 +50,7 @@ export function Outcome({ outcome, onReset, onUndo, onNext, onClose }) {
           {isWin ? '// BUG TRIGGERED' : '// SAFE EXIT'}
         </div>
         <p className="outcome-reason">{outcome.reason}</p>
+        {victoryText && <p className="outcome-victory-text">{victoryText}</p>}
         <div className="btn-row">
           <button className="btn-undo" onClick={onUndo}>
             Undo Last Step
