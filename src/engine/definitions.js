@@ -65,6 +65,12 @@ export const listVar = (name, initialSize) => ({
   value: initialSize,
 });
 
+export const semVar = (name, initialValue) => ({
+  name,
+  kind: 'sem',
+  value: initialValue,
+});
+
 export const displayVar = (v) => {
   switch (v.kind) {
     case 'bool':
@@ -82,6 +88,8 @@ export const displayVar = (v) => {
       return `[items: ${v.value}]`;
     case 'list':
       return `[size: ${v.value}]`;
+    case 'sem':
+      return `[permits: ${v.value}]`;
     default:
       return String(v.value);
   }

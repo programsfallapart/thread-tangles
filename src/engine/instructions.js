@@ -341,6 +341,30 @@ export const Dequeue = (queueName) => ({
   },
 });
 
+export const Enqueue = (queueName) => ({
+  type: 'Enqueue',
+  queueName,
+  label: `${queueName}.enqueue(item);`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars) => {
+    memoryVars[queueName].value++;
+    advance(threadState);
+  },
+});
+
+export const SemRelease = (semName) => ({
+  type: 'SemRelease',
+  semName,
+  label: `${semName}.release();`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars) => {
+    memoryVars[semName].value++;
+    advance(threadState);
+  },
+});
+
 export const IfTryLock = (lockName, name) => ({
   type: 'IfTryLock',
   name,

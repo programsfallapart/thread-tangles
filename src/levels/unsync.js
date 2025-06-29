@@ -6,8 +6,8 @@ import {
 } from '../engine/instructions.js';
 
 export const U1 = createLevel({
-  id: '3.1',
-  name: '3.1 · After You',
+  id: '4.1',
+  name: '4.1 · After You',
   description: 'Two threads, two flags, one turn variable. Almost safe',
   briefing: `Two threads try to protect a critical section using a broken implementation of Peterson's algorithm.
 

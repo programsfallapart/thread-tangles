@@ -72,8 +72,12 @@ const validateInstructionSymbols = (instruction, variablesByName, threadName, in
     case 'AlienCall':
       requireKind(instruction.lockName, 'lock', instruction.type);
       return;
+    case 'Enqueue':
     case 'Dequeue':
       requireKind(instruction.queueName, 'queue', instruction.type);
+      return;
+    case 'SemRelease':
+      requireKind(instruction.semName, 'sem', instruction.type);
       return;
     case 'ListGet':
       requireKind(instruction.listName, 'list', instruction.type);

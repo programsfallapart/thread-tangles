@@ -88,3 +88,16 @@ export const ListSize = (listName) => ({
   label: `${listName}.size()`,
   evaluate: (_threadState, memoryVars) => memoryVars[listName].value,
 });
+
+export const SemTryWait = (semName) => ({
+  exprType: 'variable',
+  name: semName,
+  label: `${semName}.tryWait()`,
+  evaluate: (_threadState, memoryVars) => {
+    if (memoryVars[semName].value > 0) {
+      memoryVars[semName].value--;
+      return true;
+    }
+    return false;
+  },
+});

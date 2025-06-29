@@ -1,6 +1,7 @@
 import { T1, T2, T3, T4 } from './tutorial.js';
 import { U1 } from './unsync.js';
 import { L1, L2, L3, L4, L5, L6, L7 } from './locks.js';
+import { P1 } from './producers.js';
 
 export const CAMPAIGN = [
   {
@@ -14,7 +15,12 @@ export const CAMPAIGN = [
     levels: [L1, L2, L3, L4, L5, L6, L7],
   },
   {
-    name: '3 — Temporary Ordering',
+    name: '3 — Producers & Consumers',
+    description: 'One thread fills the pipe. Another drains it. Timing is everything.',
+    levels: [P1],
+  },
+  {
+    name: '4 — Temporary Ordering',
     description: 'Algorithms that almost work. Find the interleaving that breaks them.',
     levels: [U1],
   },
