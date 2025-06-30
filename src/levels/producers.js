@@ -19,7 +19,7 @@ When a thread is done, it returns a coin by calling \`sem.release()\`. This adds
 This makes semaphores perfect for producer-consumer patterns. The Producer puts a coin on the stack each time it adds a job to the queue. The Consumer takes a coin before pulling a job out. The coin count tracks how many jobs are waiting.
 
 **Your mission:** Make the Consumer dequeue from an empty queue.`,
-  victoryText: 'The permit was a ghost — it existed before the item did. Signal-before-data is the classic producer-consumer race: the semaphore and the queue must stay in sync, but nothing enforces that they do.',
+  victoryText: 'The permit was a ghost. It existed before the item did. Signal-before-data is the classic producer-consumer race: the semaphore and the queue must stay in sync, but nothing enforces that they do.',
   threads: [
     Thread('Thread A (Consumer)', autoIndent([
       Loop('run'),

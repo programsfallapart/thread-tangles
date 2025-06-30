@@ -42,14 +42,17 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
         const pairPos = ci > 0 ? (ci - 1) % 2 : -1;
         const needsConnector = ci > 0 && pairPos === 0;
         const needsBridge = ci > 0 && pairPos === 1;
+        const isFirstConnector = needsConnector && ci === 1;
 
         return (
           <Fragment key={chapter.name}>
-            {needsConnector && <div className="island-connector" />}
+            {needsConnector && (
+              <div className="island-connector" />
+            )}
             {needsBridge && <div className="island-bridge" />}
             <div className={`panel island${isWide ? ' island-wide' : ''}`}>
               {isWide && campaign.length > 1 && <span className="island-exit" />}
-              {needsConnector && <span className="island-entry" />}
+              {isFirstConnector && <span className="island-entry" />}
               <div className="island-title">{chapter.name}</div>
               <p className="island-desc">{chapter.description}</p>
               <div className="island-snake">
