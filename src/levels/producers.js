@@ -1,8 +1,8 @@
-import { createLevel, Thread, autoIndent, queueVar, semVar } from '../engine/definitions.js';
-import { SemTryWait } from '../engine/expressions.js';
+import { createLevel, Thread, autoIndent, queueVar, semVar, lockVar } from '../engine/definitions.js';
+import { SemTryWait, QueueNotEmpty } from '../engine/expressions.js';
 import {
   Loop, EndLoop, If, EndIf, Else,
-  Flavor, Dequeue, Enqueue, SemRelease,
+  Flavor, Dequeue, Enqueue, SemRelease, Lock, Unlock,
 } from '../engine/instructions.js';
 
 export const P1 = createLevel({
@@ -41,5 +41,49 @@ This makes semaphores perfect for producer-consumer patterns. The Producer puts 
   variables: [
     semVar('sem', 0),
     queueVar('jobs', 'Job', 0),
+  ],
+});
+
+export const P2 = createLevel({
+  id: '3.2',
+  name: '3.2 · Double Take',
+  description: 'Both saw it. Only one can have it.',
+  briefing:
+`A lock protects the dequeue so threads take turns. But each Consumer checks the queue before locking.
+
+\`tasks.notEmpty()\` returns \`true\` if the queue has items. Both consumers call it independently. If both see an item, both proceed to dequeue. The lock ensures they take turns.
+
+**Your mission:** Make a Consumer dequeue from an empty queue.`,
+  victoryText: 'Both saw the item. Neither saw the other looking. Check-then-act is only safe when nothing can change between the check and the act.',
+  threads: [
+    Thread('Thread A (Producer)', autoIndent([
+      Loop('run'),
+      Lock('pipe'),
+      Enqueue('tasks'),
+      Unlock('pipe'),
+      EndLoop('run'),
+    ])),
+    Thread('Thread B (Consumer 1)', autoIndent([
+      Loop('run'),
+      If(QueueNotEmpty('tasks'), 'has'),
+      Lock('pipe'),
+      Dequeue('tasks'),
+      Unlock('pipe'),
+      EndIf('has'),
+      EndLoop('run'),
+    ])),
+    Thread('Thread C (Consumer 2)', autoIndent([
+      Loop('run'),
+      If(QueueNotEmpty('tasks'), 'has'),
+      Lock('pipe'),
+      Dequeue('tasks'),
+      Unlock('pipe'),
+      EndIf('has'),
+      EndLoop('run'),
+    ])),
+  ],
+  variables: [
+    lockVar('pipe'),
+    queueVar('tasks', 'Task', 0),
   ],
 });
