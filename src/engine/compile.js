@@ -77,6 +77,7 @@ const validateInstructionSymbols = (instruction, variablesByName, threadName, in
       requireKind(instruction.queueName, 'queue', instruction.type);
       return;
     case 'SemRelease':
+    case 'SemWait':
       requireKind(instruction.semName, 'sem', instruction.type);
       return;
     case 'ListGet':

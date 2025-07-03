@@ -365,6 +365,23 @@ export const SemRelease = (semName) => ({
   },
 });
 
+export const SemWait = (semName) => ({
+  type: 'SemWait',
+  semName,
+  label: `${semName}.wait();`,
+  expandable: false,
+  isBlocking: (_threadState, memoryVars) => {
+    if (memoryVars[semName].value <= 0) {
+      return `Waiting for ${semName} to be released.`;
+    }
+    return false;
+  },
+  exec: (threadState, memoryVars) => {
+    memoryVars[semName].value--;
+    advance(threadState);
+  },
+});
+
 export const IfTryLock = (lockName, name) => ({
   type: 'IfTryLock',
   name,

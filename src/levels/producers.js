@@ -2,7 +2,7 @@ import { createLevel, Thread, autoIndent, queueVar, semVar, lockVar } from '../e
 import { SemTryWait, QueueNotEmpty } from '../engine/expressions.js';
 import {
   Loop, EndLoop, If, EndIf, Else,
-  Flavor, Dequeue, Enqueue, SemRelease, Lock, Unlock,
+  Flavor, Dequeue, Enqueue, SemRelease, SemWait, Lock, Unlock,
 } from '../engine/instructions.js';
 
 export const P1 = createLevel({
@@ -85,5 +85,47 @@ export const P2 = createLevel({
   variables: [
     lockVar('pipe'),
     queueVar('tasks', 'Task', 0),
+  ],
+});
+
+export const P3 = createLevel({
+  id: '3.3',
+  name: '3.3 · Tight Grip',
+  description: 'The lock was meant to help. It made things worse.',
+  briefing:
+`The programmer improved the design. A lock protects the queue. If tasks are waiting, the Consumer dequeues immediately. If the queue is empty, it calls \`sem.wait()\` to block until the Producer adds something.
+
+\`sem.wait()\` suspends the thread until another thread calls \`sem.release()\`. Unlike \`tryWait()\` from 3.1, the thread cannot continue — it freezes in place.
+
+The queue starts with one task already loaded. The first dequeue will go smoothly.
+
+**Your mission:** Cause a deadlock.`,
+  victoryText: 'The Consumer held the lock and went to sleep. The Producer needed that same lock to wake it up. Holding a resource while waiting for a condition that requires that resource is a recipe for deadlock.',
+  threads: [
+    Thread('Thread A (Producer)', autoIndent([
+      Loop('run'),
+      Lock('pipe'),
+      Enqueue('tasks'),
+      SemRelease('sem'),
+      Unlock('pipe'),
+      EndLoop('run'),
+    ])),
+    Thread('Thread B (Consumer)', autoIndent([
+      Loop('run'),
+      Lock('pipe'),
+      If(QueueNotEmpty('tasks'), 'has'),
+      Dequeue('tasks'),
+      Else('has'),
+      SemWait('sem'),
+      Dequeue('tasks'),
+      EndIf('has'),
+      Unlock('pipe'),
+      EndLoop('run'),
+    ])),
+  ],
+  variables: [
+    lockVar('pipe'),
+    semVar('sem', 0),
+    queueVar('tasks', 'Task', 1),
   ],
 });
