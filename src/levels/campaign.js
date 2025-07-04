@@ -1,7 +1,7 @@
 import { T1, T2, T3, T4 } from './tutorial.js';
 import { U1 } from './unsync.js';
 import { L1, L2, L3, L4, L5, L6, L7 } from './locks.js';
-import { P1, P2, P3 } from './producers.js';
+import { P1, P2, P3, P4 } from './producers.js';
 
 export const CAMPAIGN = [
   {
@@ -17,7 +17,7 @@ export const CAMPAIGN = [
   {
     name: '3 — Producers & Consumers',
     description: 'One thread fills the pipe. Another drains it. Timing is everything.',
-    levels: [P1, P2, P3],
+    levels: [P1, P2, P3, P4],
   },
   {
     name: '4 — Temporary Ordering',

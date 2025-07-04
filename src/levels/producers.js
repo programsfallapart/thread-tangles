@@ -1,4 +1,4 @@
-import { createLevel, Thread, autoIndent, queueVar, semVar, lockVar } from '../engine/definitions.js';
+import { createLevel, createInterlude, Thread, autoIndent, queueVar, semVar, lockVar } from '../engine/definitions.js';
 import { SemTryWait, QueueNotEmpty } from '../engine/expressions.js';
 import {
   Loop, EndLoop, If, EndIf, Else,
@@ -128,4 +128,20 @@ The queue starts with one task already loaded. The first dequeue will go smoothl
     semVar('sem', 0),
     queueVar('tasks', 'Task', 1),
   ],
+});
+
+export const P4 = createInterlude({
+  id: '3.i',
+  name: 'Producers & Consumers Overview',
+  title: 'Chapter 3: Producers & Consumers',
+  body: `A queue connects threads that produce work to threads that consume it. The queue itself is simple. Coordinating access to it is not.
+
+  3.1 Ghost Permit
+  The semaphore said an item was ready. The queue was still empty. Releasing the permit before enqueueing the item let the Consumer act on a signal with no substance behind it.
+
+  3.2 Double Take
+  Both Consumers checked the queue and saw an item. Both proceeded to dequeue. The lock ensured they took turns, but the check happened outside the lock. By the time the second Consumer entered, the item was gone.
+
+  3.3 Tight Grip
+  The lock and the semaphore each worked correctly alone. But the Consumer held the lock while waiting for a permit that only the Producer could grant, and the Producer needed that same lock. Each waited for the other.`,
 });
