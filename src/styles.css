@@ -29,26 +29,6 @@
   --overlay-bg: rgba(8, 12, 18, 0.9);
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg:         #fafbfc;
-    --bg-panel:   #f2f4f7;
-    --bg-deep:    #e6eaf0;
-    --cyan:       #148a80;
-    --cyan-dim:   #6bb3ac;
-    --amber:      #b87a14;
-    --amber-dim:  #c9a050;
-    --red:        #c0392b;
-    --red-dim:    #e6b8b3;
-    --green:      #27ae60;
-    --white:      #2c3e50;
-    --white-dim:  #6b7f94;
-    --grey:       #5a6d85;
-    --grey-dim:   #d0d6de;
-    --overlay-bg: rgba(250, 251, 252, 0.92);
-  }
-}
-
 [data-theme="light"] {
   --bg:         #fafbfc;
   --bg-panel:   #f2f4f7;
