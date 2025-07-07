@@ -842,54 +842,37 @@ button.btn-next:hover:not(:disabled) {
 }
 
 /* ─── Island connectors ──────────────────────────────────────────────── */
-.island-exit {
-  position: absolute;
-  top: 50%;
-  right: -21px;
-  bottom: -1px;
-  width: 20px;
-  border-top: 2px dashed var(--amber-dim);
-  border-right: 2px dashed var(--amber-dim);
-}
-
-.island-entry {
-  position: absolute;
-  top: -1px;
-  left: -21px;
-  bottom: 50%;
-  width: 20px;
-  border-bottom: 2px dashed var(--amber-dim);
-  border-left: 2px dashed var(--amber-dim);
-}
-
 .island-connector {
   grid-column: 1 / -1;
   height: 32px;
   position: relative;
   overflow: visible;
-  border-bottom: 2px dashed var(--amber-dim);
-  margin-left: -20px;
-  margin-right: -20px;
 }
 
 .island-connector::before {
   content: '';
   position: absolute;
-  right: 0;
+  left: var(--exit-x);
   top: -24px;
   bottom: 0;
-  width: 0;
   border-left: 2px dashed var(--amber-dim);
 }
 
 .island-connector::after {
   content: '';
   position: absolute;
-  left: 0;
+  left: var(--entry-x);
   top: 100%;
   height: 24px;
-  width: 0;
   border-left: 2px dashed var(--amber-dim);
+}
+
+.conn-h {
+  position: absolute;
+  bottom: -1px;
+  left: min(var(--exit-x), var(--entry-x));
+  width: calc(max(var(--exit-x), var(--entry-x)) - min(var(--exit-x), var(--entry-x)));
+  border-top: 2px dashed var(--amber-dim);
 }
 
 .island-bridge {
@@ -910,10 +893,6 @@ button.btn-next:hover:not(:disabled) {
   .island-wide {
     grid-column: 1;
   }
-  .island-exit,
-  .island-entry {
-    display: none;
-  }
   .island-connector {
     height: 0;
     border-bottom: none;
@@ -924,7 +903,8 @@ button.btn-next:hover:not(:disabled) {
     top: -24px;
     bottom: -24px;
   }
-  .island-connector::after {
+  .island-connector::after,
+  .conn-h {
     display: none;
   }
   .island-bridge {

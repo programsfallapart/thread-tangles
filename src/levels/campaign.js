@@ -20,8 +20,8 @@ export const CAMPAIGN = [
     levels: [P1, P2, P3, P4],
   },
   {
-    name: '4 — Temporary Ordering',
-    description: 'Algorithms that almost work. Find the interleaving that breaks them.',
+    name: '4 — Convergence',
+    description: 'Everything you learned, combined. Find the interleaving that breaks them.',
     levels: [U1],
   },
 ];

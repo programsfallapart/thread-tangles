@@ -2,6 +2,28 @@ import { Fragment } from 'react';
 
 const COLS = 4;
 
+const snakeCol = (index, cols) => {
+  const row = Math.floor(index / cols);
+  const posInRow = index % cols;
+  return row % 2 === 1 ? cols - 1 - posInRow : posInRow;
+};
+
+const getPanelType = (ci, len) => {
+  if (ci === 0 || (ci === len - 1 && (ci - 1) % 2 === 0)) return 'wide';
+  return (ci - 1) % 2 === 0 ? 'left' : 'right';
+};
+
+const connectorX = (col, panelType) => {
+  const f = (2 * col + 1) / (2 * COLS);
+  if (panelType === 'wide') {
+    return `calc(${f * 100}% + ${44 - f * 88}px)`;
+  }
+  if (panelType === 'left') {
+    return `calc(${f * 50}% + ${44 - f * 112}px)`;
+  }
+  return `calc(${50 + f * 50}% + ${68 - f * 112}px)`;
+};
+
 const computeSnake = (levels, cols) => {
   const nodes = levels.map((level, i) => {
     const row = Math.floor(i / cols);
@@ -38,21 +60,32 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
     <div className="world-map">
       {campaign.map((chapter, ci) => {
         const { nodes, traces } = computeSnake(chapter.levels, COLS);
-        const isWide = ci === 0;
         const pairPos = ci > 0 ? (ci - 1) % 2 : -1;
+        const isLast = ci === campaign.length - 1;
+        const isWide = ci === 0 || (isLast && pairPos === 0);
         const needsConnector = ci > 0 && pairPos === 0;
         const needsBridge = ci > 0 && pairPos === 1;
-        const isFirstConnector = needsConnector && ci === 1;
+
+        const connectorStyle = needsConnector ? (() => {
+          const prevIdx = ci - 1;
+          const prevExitCol = snakeCol(campaign[prevIdx].levels.length - 1, COLS);
+          const prevType = getPanelType(prevIdx, campaign.length);
+          const currType = getPanelType(ci, campaign.length);
+          return {
+            '--exit-x': connectorX(prevExitCol, prevType),
+            '--entry-x': connectorX(0, currType),
+          };
+        })() : null;
 
         return (
           <Fragment key={chapter.name}>
             {needsConnector && (
-              <div className="island-connector" />
+              <div className="island-connector" style={connectorStyle}>
+                <span className="conn-h" />
+              </div>
             )}
             {needsBridge && <div className="island-bridge" />}
             <div className={`panel island${isWide ? ' island-wide' : ''}`}>
-              {isWide && campaign.length > 1 && <span className="island-exit" />}
-              {isFirstConnector && <span className="island-entry" />}
               <div className="island-title">{chapter.name}</div>
               <p className="island-desc">{chapter.description}</p>
               <div className="island-snake">
