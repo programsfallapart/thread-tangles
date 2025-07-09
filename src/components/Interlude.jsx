@@ -5,7 +5,7 @@ export function Interlude({ level, onNext }) {
     <div className="interlude">
       <div className="panel interlude-panel">
         <div className="panel-title">{level.title}</div>
-        <pre className="interlude-body">{parseInline(level.body)}</pre>
+        <section className="interlude-body">{parseInline(level.body)}</section>
         {onNext && (
           <div className="interlude-nav">
             <button onClick={onNext}>Next Chapter →</button>
