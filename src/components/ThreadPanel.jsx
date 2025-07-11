@@ -17,7 +17,7 @@ export function ThreadPanel({ thread, threadMeta, onStep, onExpand, victory }) {
     <div className={`thread-panel${!done && !blocked ? ' active' : ''}`}>
       <div className="thread-header">
         <span className="thread-name">{name}</span>
-        <span className={`thread-status${blocked ? ' blocked' : done ? ' done' : ''}`} aria-live="polite">
+        <span className={`thread-status${blocked ? ' blocked' : done ? ' done' : ''}`} aria-live="polite" aria-atomic="true">
           {statusLabel}
         </span>
       </div>

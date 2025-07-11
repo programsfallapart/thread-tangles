@@ -27,6 +27,14 @@
   --border-amber: 1px solid var(--amber-dim);
   --border-red:   1px solid var(--red-dim);
   --overlay-bg: rgba(8, 12, 18, 0.9);
+
+  --world-map-width: 1060px;
+  --modal-width:    580px;
+  --island-padding: 32px;
+
+  --z-bg:      0;
+  --z-content: 1;
+  --z-tooltip: 10;
 }
 
 [data-theme="light"] {
@@ -72,7 +80,7 @@ body::before {
   background-size: 24px 24px;
   opacity: 0.15;
   pointer-events: none;
-  z-index: 0;
+  z-index: var(--z-bg);
 }
 
 /* ─── Dot-matrix separator ───────────────────────────────────────────── */
@@ -97,7 +105,7 @@ body::before {
 /* ─── App layout ─────────────────────────────────────────────────────── */
 .app {
   position: relative;
-  z-index: 1;
+  z-index: var(--z-content);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -120,7 +128,15 @@ body::before {
   font-weight: 400;
   letter-spacing: 6px;
   text-transform: uppercase;
-  text-decoration: none;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.app-title:hover:not(:disabled) {
+  background: none;
+  color: var(--cyan);
 }
 
 .app-subtitle {
@@ -262,6 +278,7 @@ body::before {
   list-style: none;
   padding: 12px 0;
   flex: 1;
+  overflow-y: auto;
 }
 
 .instruction-row {
@@ -566,7 +583,7 @@ button.btn-next:hover:not(:disabled) {
   background: var(--bg);
   padding: 36px 72px;
   text-align: center;
-  max-width: 580px;
+  max-width: var(--modal-width);
   position: fixed;
   inset: 0;
   height: fit-content;
@@ -633,7 +650,7 @@ button.btn-next:hover:not(:disabled) {
   grid-template-columns: 1fr 48px 1fr;
   row-gap: 24px;
   column-gap: 0;
-  max-width: 1060px;
+  max-width: var(--world-map-width);
   margin: 0 auto;
   padding: 20px;
   background-image: radial-gradient(circle, var(--grey-dim) 1px, transparent 1px);
@@ -642,7 +659,7 @@ button.btn-next:hover:not(:disabled) {
 }
 
 .island {
-  padding: 28px 32px;
+  padding: 28px var(--island-padding);
 }
 
 .island-wide {
@@ -679,7 +696,7 @@ button.btn-next:hover:not(:disabled) {
   flex-direction: column;
   align-items: center;
   padding: 0 6px;
-  z-index: 1;
+  z-index: var(--z-content);
 }
 
 .snake-trace-h {
@@ -794,7 +811,7 @@ button.btn-next:hover:not(:disabled) {
   background: var(--bg-deep);
   border: 1px solid var(--cyan-dim);
   white-space: nowrap;
-  z-index: 10;
+  z-index: var(--z-tooltip);
   pointer-events: none;
 }
 
@@ -866,6 +883,12 @@ button.btn-next:hover:not(:disabled) {
 }
 
 @media (max-width: 640px) {
+  .outcome-dialog {
+    padding: 24px 28px;
+  }
+  .thread-grid {
+    grid-template-columns: 1fr;
+  }
   .world-map {
     grid-template-columns: 1fr;
   }

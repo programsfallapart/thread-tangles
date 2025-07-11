@@ -13,15 +13,21 @@ const getPanelType = (ci, len) => {
   return (ci - 1) % 2 === 0 ? 'left' : 'right';
 };
 
+const ISLAND_PAD = 32;
+const SNAKE_PAD = 12;
+const MAP_GAP = 48;
+const INSET = ISLAND_PAD + SNAKE_PAD;
+const HALF_GAP = MAP_GAP / 2;
+
 const connectorX = (col, panelType) => {
   const f = (2 * col + 1) / (2 * COLS);
   if (panelType === 'wide') {
-    return `calc(${f * 100}% + ${44 - f * 88}px)`;
+    return `calc(${f * 100}% + ${INSET * (1 - 2 * f)}px)`;
   }
   if (panelType === 'left') {
-    return `calc(${f * 50}% + ${44 - f * 112}px)`;
+    return `calc(${f * 50}% + ${INSET - f * (2 * INSET + HALF_GAP)}px)`;
   }
-  return `calc(${50 + f * 50}% + ${68 - f * 112}px)`;
+  return `calc(${50 + f * 50}% + ${INSET + HALF_GAP - f * (2 * INSET + HALF_GAP)}px)`;
 };
 
 const computeSnake = (levels, cols) => {

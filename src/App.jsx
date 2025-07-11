@@ -28,9 +28,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <a className="app-title" href="/" onClick={(e) => { e.preventDefault(); handleBack(); }}>
+        <button className="app-title" onClick={handleBack}>
           THREAD TANGLES
-        </a>
+        </button>
         <span className={`app-subtitle${level ? ' text-amber' : ''}`}>
           {level ? level.name : 'a concurrency puzzle game'}
         </span>
