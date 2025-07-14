@@ -1,5 +1,5 @@
 import { T1, T2, T3, T4 } from './tutorial.js';
-import { U1 } from './unsync.js';
+import { U1, U2 } from './unsync.js';
 import { L1, L2, L3, L4, L5, L6, L7 } from './locks.js';
 import { P1, P2, P3, P4 } from './producers.js';
 
@@ -22,7 +22,7 @@ export const CAMPAIGN = [
   {
     name: '4 — Convergence',
     description: 'Everything you learned, combined. Find the interleaving that breaks them.',
-    levels: [U1],
+    levels: [U1, U2],
   },
 ];
 

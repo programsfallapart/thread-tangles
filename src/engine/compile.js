@@ -70,6 +70,9 @@ const validateInstructionSymbols = (instruction, variablesByName, threadName, in
     case 'Unlock':
     case 'IfTryLock':
     case 'AlienCall':
+    case 'CondWait':
+    case 'CondSignal':
+    case 'CondSignalAll':
       requireKind(instruction.lockName, 'lock', instruction.type);
       return;
     case 'Enqueue':

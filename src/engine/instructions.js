@@ -382,6 +382,109 @@ export const SemWait = (semName) => ({
   },
 });
 
+export const CondWait = (lockName) => {
+  const makeSubSteps = () => [
+    {
+      label: `release ${lockName}, sleep`,
+      isBlocking: null,
+      exec: (threadState, memoryVars, ctx) => {
+        const m = memoryVars[lockName];
+        if (m.lastLockedByThread !== threadState.id) {
+          ctx.setOutcome('win', `SynchronizationLockException: ${lockName}.wait() called without holding the lock.`);
+          return;
+        }
+        threadState.asleep = true;
+        m.waiting.push(threadState.id);
+        releaseLock(memoryVars, lockName);
+        advance(threadState);
+      },
+    },
+    {
+      label: `waiting for signal...`,
+      isBlocking: (threadState) => {
+        if (threadState.asleep) {
+          return `Waiting for signal on ${lockName}.`;
+        }
+        return false;
+      },
+      exec: (threadState) => { advance(threadState); },
+    },
+    {
+      label: `reacquire ${lockName}`,
+      isBlocking: (threadState, memoryVars) => {
+        const m = memoryVars[lockName];
+        if (m.lastLockedByThread !== null && m.lastLockedByThread !== threadState.id) {
+          return `Waiting to reacquire ${lockName}.`;
+        }
+        return false;
+      },
+      exec: (threadState, memoryVars) => {
+        tryAcquireLock(threadState, memoryVars, lockName);
+        advance(threadState);
+      },
+    },
+  ];
+
+  return {
+    type: 'CondWait',
+    lockName,
+    label: `${lockName}.wait();`,
+    expandable: true,
+    isBlocking: null,
+    expand: makeSubSteps,
+    exec: (threadState, memoryVars, _prog, ctx) => {
+      const subSteps = makeSubSteps();
+      threadState.expanded = true;
+      threadState.subStepCount = subSteps.length;
+      threadState.pc[1] = 0;
+      for (const sub of subSteps) {
+        if (sub.isBlocking && sub.isBlocking(threadState, memoryVars)) break;
+        sub.exec(threadState, memoryVars, ctx);
+      }
+    },
+  };
+};
+
+export const CondSignal = (lockName) => ({
+  type: 'CondSignal',
+  lockName,
+  label: `${lockName}.signal();`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars, _prog, ctx) => {
+    const m = memoryVars[lockName];
+    if (m.lastLockedByThread !== threadState.id) {
+      ctx.setOutcome('win', `SynchronizationLockException: ${lockName}.signal() called without holding the lock.`);
+      return;
+    }
+    if (m.waiting.length > 0) {
+      const sleeperId = m.waiting.shift();
+      ctx.wakeThread(sleeperId);
+    }
+    advance(threadState);
+  },
+});
+
+export const CondSignalAll = (lockName) => ({
+  type: 'CondSignalAll',
+  lockName,
+  label: `${lockName}.signalAll();`,
+  expandable: false,
+  isBlocking: null,
+  exec: (threadState, memoryVars, _prog, ctx) => {
+    const m = memoryVars[lockName];
+    if (m.lastLockedByThread !== threadState.id) {
+      ctx.setOutcome('win', `SynchronizationLockException: ${lockName}.signalAll() called without holding the lock.`);
+      return;
+    }
+    while (m.waiting.length > 0) {
+      const sleeperId = m.waiting.shift();
+      ctx.wakeThread(sleeperId);
+    }
+    advance(threadState);
+  },
+});
+
 export const IfTryLock = (lockName, name) => ({
   type: 'IfTryLock',
   name,

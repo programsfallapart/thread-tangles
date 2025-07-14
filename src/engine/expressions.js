@@ -82,6 +82,13 @@ export const QueueNotEmpty = (queueName) => ({
   evaluate: (_threadState, memoryVars) => memoryVars[queueName].value > 0,
 });
 
+export const QueueIsEmpty = (queueName) => ({
+  exprType: 'variable',
+  name: queueName,
+  label: `${queueName}.isEmpty()`,
+  evaluate: (_threadState, memoryVars) => memoryVars[queueName].value <= 0,
+});
+
 export const ListSize = (listName) => ({
   exprType: 'variable',
   name: listName,

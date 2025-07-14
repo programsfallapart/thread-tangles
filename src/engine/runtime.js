@@ -70,6 +70,9 @@ const makeCtx = (state) => ({
   setOutcome: (type, reason) => {
     if (!state.outcome) state.outcome = { type, reason };
   },
+  wakeThread: (tid) => {
+    if (state.threads[tid]) state.threads[tid].asleep = false;
+  },
 });
 
 export const canRecordStep = (levelModel, state, tid) => {

@@ -1,9 +1,70 @@
-import { createLevel, Thread, autoIndent, boolVar, intVar } from '../engine/definitions.js';
-import { V, Lit, Eq, And } from '../engine/expressions.js';
+import { createLevel, Thread, autoIndent, boolVar, intVar, lockVar, queueVar } from '../engine/definitions.js';
+import { V, Lit, Eq, And, QueueIsEmpty } from '../engine/expressions.js';
 import {
   While, EndWhile, Assign, Flavor,
   Loop, EndLoop, ProtectedRegion,
+  Lock, Unlock, CondWait, CondSignalAll,
+  If, EndIf, Dequeue, Enqueue,
 } from '../engine/instructions.js';
+
+export const U2 = createLevel({
+  id: '4.2',
+  name: '4.2 · Lost Signal',
+  description: 'Two consumers, one producer, one condition variable. Signals vanish',
+  briefing: `A producer-consumer system uses a condition variable to coordinate access to a shared queue.
+
+Two consumer threads each:
+
+  1. Acquire the lock
+  2. Check if the queue is empty with \`if\`
+  3. If empty, call \`mtx.wait()\` to sleep until signaled
+  4. Dequeue an item
+  5. Release the lock
+
+A single producer thread:
+
+  1. Acquires the lock
+  2. Enqueues one item
+  3. Signals the condition variable to wake a waiter
+  4. Releases the lock
+
+**Your mission:** Find the interleaving where a consumer dequeues from an empty queue.`,
+  victoryText: 'The bug is subtle: \`if\` checks the condition only once. After being woken, a consumer assumes the queue is non-empty without re-checking. Another thread may have consumed the item first. Always re-check in a loop.',
+  threads: [
+    Thread('Thread A (Consumer 1)', autoIndent([
+      Loop('run'),
+      Lock('mtx'),
+      If(QueueIsEmpty('queue'), 'empty'),
+      CondWait('mtx'),
+      EndIf('empty'),
+      Dequeue('queue'),
+      Unlock('mtx'),
+      EndLoop('run'),
+    ])),
+    Thread('Thread B (Consumer 2)', autoIndent([
+      Loop('run'),
+      Lock('mtx'),
+      If(QueueIsEmpty('queue'), 'empty'),
+      CondWait('mtx'),
+      EndIf('empty'),
+      Dequeue('queue'),
+      Unlock('mtx'),
+      EndLoop('run'),
+    ])),
+    Thread('Thread C (Producer)', autoIndent([
+      Loop('run'),
+      Lock('mtx'),
+      Enqueue('queue'),
+      CondSignalAll('mtx'),
+      Unlock('mtx'),
+      EndLoop('run'),
+    ])),
+  ],
+  variables: [
+    lockVar('mtx'),
+    queueVar('queue', 'Queue<int>', 0),
+  ],
+});
 
 export const U1 = createLevel({
   id: '4.1',

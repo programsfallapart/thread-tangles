@@ -50,6 +50,7 @@ export const lockVar = (name) => ({
   value: null,
   lastLockedByThread: null,
   lockCount: 0,
+  waiting: [],
 });
 
 export const queueVar = (name, typeName, initialCount) => ({

@@ -18,7 +18,6 @@ describe('engine selectors', () => {
     const raw = harness.getRawState();
 
     expect(raw.threads[0]).not.toHaveProperty('asleep');
-    expect(raw.memory.m).not.toHaveProperty('waiting');
   });
 
   it('returns canonical action availability for instruction vs sub-step mode', () => {
