@@ -25,6 +25,9 @@ export const createLevel = ({
 export const createInterlude = ({ id, name, title, body }) =>
   ({ id, name, title, body, type: 'interlude' });
 
+export const createPlaceholder = ({ id, name, description }) =>
+  ({ id, name, description, type: 'placeholder' });
+
 export const boolVar = (name, defaultValue) => ({
   name,
   kind: 'bool',

@@ -777,7 +777,16 @@ button.btn-next:hover:not(:disabled) {
   box-shadow: 0 0 8px var(--green);
 }
 
-.map-node:hover .node-dot {
+.map-node.placeholder {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.map-node.placeholder .node-dot {
+  border-style: dashed;
+}
+
+.map-node:hover:not(:disabled) .node-dot {
   border-color: var(--cyan);
   box-shadow: 0 0 12px var(--cyan);
 }

@@ -1,4 +1,4 @@
-import { createLevel, Thread, autoIndent, boolVar, intVar, lockVar, queueVar } from '../engine/definitions.js';
+import { createLevel, createPlaceholder, Thread, autoIndent, boolVar, intVar, lockVar, queueVar } from '../engine/definitions.js';
 import { V, Lit, Eq, And, QueueIsEmpty } from '../engine/expressions.js';
 import {
   While, EndWhile, Assign, Flavor,
@@ -64,6 +64,18 @@ A single producer thread:
     lockVar('mtx'),
     queueVar('queue', 'Queue<int>', 0),
   ],
+});
+
+export const U3 = createPlaceholder({
+  id: '4.3',
+  name: '4.3 · The Dining Table (coming soon)',
+  description: 'Three philosophers, three forks. Circular deadlock awaits',
+});
+
+export const U4 = createPlaceholder({
+  id: '4.i',
+  name: 'Epilogue (coming soon)',
+  description: 'The final word on concurrency',
 });
 
 export const U1 = createLevel({

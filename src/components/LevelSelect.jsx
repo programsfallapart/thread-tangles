@@ -111,6 +111,7 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
                 {nodes.map(({ level, row, col, hasTurn, turnNextId }) => {
                   const solved = solvedSet.has(level.id);
                   const isInterlude = level.type === 'interlude';
+                  const isPlaceholder = level.type === 'placeholder';
                   const turnDone = hasTurn
                     && solvedSet.has(level.id) && solvedSet.has(turnNextId);
 
@@ -129,14 +130,16 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
                           'map-node'
                           + (solved ? ' solved' : '')
                           + (isInterlude ? ' interlude' : '')
+                          + (isPlaceholder ? ' placeholder' : '')
                         }
-                        onClick={() => onSelect(level)}
+                        onClick={() => !isPlaceholder && onSelect(level)}
+                        disabled={isPlaceholder}
                         aria-label={level.name}
                       >
                         <span className="node-dot" />
                       </button>
                       <span className="node-label">{level.name}</span>
-                      {!isInterlude && level.description && (
+                      {!isInterlude && !isPlaceholder && level.description && (
                         <span className="node-tooltip">{level.description}</span>
                       )}
                     </div>
