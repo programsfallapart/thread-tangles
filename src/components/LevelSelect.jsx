@@ -64,6 +64,24 @@ export function LevelSelect({ campaign, solvedSet, onSelect, onResetProgress }) 
 
   return (
     <div className="world-map">
+      <div className="panel welcome-panel">
+        <div className="welcome-title">Welcome !</div>
+        <p className="welcome-body">
+          You have $100 in your bank account. You withdraw $80. The
+          bank&apos;s server handles your request twice: two threads both read current balance
+          ($100), both approve ($100 >= $80), both deduct. The balance is now -$60. Welcome to {' '}<strong>concurrency bugs</strong>, the
+          kind of chaos that happens when two tasks touch the same data at
+          the same moment.
+        </p>
+        <p className="welcome-body">
+          Therac-25, a radiation therapy machine, killed three patients. The
+          Northeast blackout of 2003 left 55 million people in the dark. The Mars Pathfinder rebooted
+          itself on another planet. These are all concurrency bugs.
+        </p>
+        <p className="welcome-body">
+          Now it is your turn to study concurrency. <strong>Find the interleaving that triggers the bug.</strong>
+        </p>
+      </div>
       {campaign.map((chapter, ci) => {
         const { nodes, traces } = computeSnake(chapter.levels, COLS);
         const pairPos = ci > 0 ? (ci - 1) % 2 : -1;
